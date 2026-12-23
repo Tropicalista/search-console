@@ -33,7 +33,7 @@ class Dashboard_Widget {
 
 		wp_add_dashboard_widget(
 			'gsc_search_analytics_widget',
-			__( 'Google Search Console — Rendimento', 'search-console' ),
+			__( 'Google Search Console — Performance', 'search-console' ),
 			array( $this, 'render_widget' )
 		);
 	}
@@ -50,9 +50,9 @@ class Dashboard_Widget {
 		if ( empty( $option['token'] ) || empty( $option['site'] ) ) {
 			printf(
 				'<p>%s <a href="%s">%s</a></p>',
-				esc_html__( 'Configura il tuo account Google Search Console per visualizzare i dati.', 'search-console' ),
+				esc_html__( 'Configure your Google Search Console account to view data.', 'search-console' ),
 				esc_url( $dashboard_url ),
-				esc_html__( 'Vai alle impostazioni →', 'search-console' )
+				esc_html__( 'Go to settings →', 'search-console' )
 			);
 			return;
 		}

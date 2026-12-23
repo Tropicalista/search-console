@@ -5,7 +5,7 @@
 	"author": "Francesco Pepe aka Tropicalista",
 	"license": "GPL-2.0-or-later",
 	"scripts": {
-		"build": "npm run clean && wp-build --no-script-debug",
+		"build": "npm run clean && wp-build",
 		"clean": "rm -rf build",
 		"format": "wp-scripts format",
 		"lint:css": "wp-scripts lint-style",

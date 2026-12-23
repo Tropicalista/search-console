@@ -65,13 +65,13 @@ class Posts_Columns {
 		$new_columns = array();
 		foreach ( $columns as $key => $title ) {
 			if ( 'date' === $key ) {
-				$new_columns['gsc_analytics'] = __( 'Search Console (28g)', 'search-console' );
+				$new_columns['gsc_analytics'] = __( 'Search Console (28d)', 'search-console' );
 			}
 			$new_columns[ $key ] = $title;
 		}
 
 		if ( ! isset( $new_columns['gsc_analytics'] ) ) {
-			$new_columns['gsc_analytics'] = __( 'Search Console (28g)', 'search-console' );
+			$new_columns['gsc_analytics'] = __( 'Search Console (28d)', 'search-console' );
 		}
 
 		return $new_columns;

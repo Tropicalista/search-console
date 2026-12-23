@@ -90,7 +90,7 @@ class Api {
 		// Intercept HTTP errors (es. 400 invalid_grant o 401).
 		if ( $status_code >= 400 ) {
 			$error_code    = $body['error'] ?? 'google_api_error';
-			$error_message = $body['error_description'] ?? __( 'Errore nella comunicazione con Google.', 'search-console' );
+			$error_message = $body['error_description'] ?? __( 'Error communicating with Google.', 'search-console' );
 
 			return new \WP_Error(
 				$error_code,
@@ -157,7 +157,7 @@ class Api {
 
 					return new \WP_Error(
 						'google_token_revoked',
-						__( 'L\'accesso a Google è stato revocato. Ricollega il tuo account.', 'search-console' ),
+						__( 'Access to Google has been revoked. Please reconnect your account.', 'search-console' ),
 						array( 'status' => 401 )
 					);
 				}
@@ -186,7 +186,7 @@ class Api {
 		if ( empty( $token['refresh_token'] ) ) {
 			return new \WP_Error(
 				'missing_refresh_token',
-				__( 'Refresh token mancante.', 'search-console' ),
+				__( 'Missing refresh token.', 'search-console' ),
 				array( 'status' => 401 )
 			);
 		}

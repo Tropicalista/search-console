@@ -191,7 +191,7 @@ class Rest {
 		}
 
 		if ( ! $token ) {
-			return new \WP_Error( 'missing_refresh_token', 'Token non trovato', array( 'status' => 401 ) );
+			return new \WP_Error( 'missing_refresh_token', __( 'Token not found', 'search-console' ), array( 'status' => 401 ) );
 		}
 
 		return rest_ensure_response( $this->public_token( $token ) );
