@@ -19,6 +19,8 @@ export function SearchAnalyticsChart( {
 	settings,
 	query,
 }: SearchAnalyticsProps ) {
+	console.log( token, settings );
+
 	const [ rows, setRows ] = useState< gapi.client.webmasters.ApiDataRow[] >(
 		[]
 	);

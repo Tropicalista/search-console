@@ -137,6 +137,7 @@ var style_module_default = {
 };
 // packages/dashboard/src/chart.tsx
 function SearchAnalyticsChart({ token, nonce, settings, query }) {
+	console.log(token, settings);
 	const [rows, setRows] = (0, _wordpress_element.useState)([]);
 	const [isLoading, setIsLoading] = (0, _wordpress_element.useState)(false);
 	const [apiError, setApiError] = (0, _wordpress_element.useState)(null);

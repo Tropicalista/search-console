@@ -132,6 +132,7 @@ var style_module_default = {
 };
 // packages/dashboard/src/chart.tsx
 function SearchAnalyticsChart({ token, nonce, settings, query }) {
+	console.log(token, settings);
 	const [rows, setRows] = useState([]);
 	const [isLoading, setIsLoading] = useState(false);
 	const [apiError, setApiError] = useState(null);

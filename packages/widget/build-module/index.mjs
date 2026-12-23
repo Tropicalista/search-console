@@ -7,6 +7,7 @@ function initWidget() {
 	if (!container?.dataset.config) return;
 	try {
 		const data = JSON.parse(container.dataset.config);
+		console.log(data);
 		createRoot(container).render(/* @__PURE__ */ jsx(SearchAnalyticsWidget, {
 			token: data.token,
 			nonce: data.nonce,
