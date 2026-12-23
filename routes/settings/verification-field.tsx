@@ -11,6 +11,13 @@ import type { DataFormControlProps } from '@wordpress/dataviews';
 import { useGapiClient } from '../../packages/gapi/src/use-gapi';
 import type { GoogleTokenData } from '../../packages/gapi/src/gapiTokenManager';
 
+function toMetaTag( code: string ): string {
+	const clean = code.replace( /["'<>\s]/g, '' );
+	return clean
+		? `<meta name="google-site-verification" content="${ clean }" />`
+		: '';
+}
+
 export function SiteVerificationField( {
 	data,
 	field,
@@ -76,9 +83,7 @@ export function SiteVerificationField( {
 			const match = rawToken.match( /content=["']([^"']+)["']/i );
 			const cleanCode = match ? match[ 1 ].trim() : rawToken.trim();
 
-			onChange( {
-				verification_code: cleanCode,
-			} );
+			onChange( { meta: toMetaTag( cleanCode ) } );
 		} catch ( err: any ) {
 			setFetchError(
 				err?.result?.error?.message ||
@@ -96,7 +101,7 @@ export function SiteVerificationField( {
 	const handleValueChange = ( value: string ) => {
 		const match = value.match( /content=["']([^"']+)["']/i );
 		onChange( {
-			verification_code: match ? match[ 1 ].trim() : value.trim(),
+			meta: toMetaTag( match ? match[ 1 ] : value ),
 		} );
 	};
 
@@ -110,7 +115,9 @@ export function SiteVerificationField( {
 					'Paste the code or the complete meta tag provided by Search Console, or retrieve it automatically.',
 					'search-console'
 				) }
-				value={ data?.verification_code ?? '' }
+				value={
+					data?.meta?.match( /content="([^"]*)"/ )?.[ 1 ] ?? ''
+				}
 				onValueChange={ handleValueChange }
 				placeholder="e.g. abc123XYZ..."
 				suffix={

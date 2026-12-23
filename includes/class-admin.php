@@ -119,8 +119,6 @@ class Admin {
 	 */
 	private function enqueue_dashboard_widget( array $option, string $nonce ): void {
 		wp_enqueue_script( 'search-console-widget' );
-		wp_enqueue_style( 'wp-components' );
-		wp_enqueue_style( 'search-console-dashboard' );
 
 		wp_localize_script(
 			'search-console-widget',
