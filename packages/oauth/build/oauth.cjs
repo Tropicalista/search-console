@@ -9,11 +9,10 @@ let _wordpress_i18n = require("@wordpress/i18n");
 let _react_oauth_google = require("@react-oauth/google");
 let react_jsx_runtime = require("react/jsx-runtime");
 // packages/oauth/src/oauth.tsx
-const SCOPES = [
-	"https://www.googleapis.com/auth/webmasters.readonly",
-	"https://www.googleapis.com/auth/siteverification",
-	"email"
-].join(" ");
+const SCOPE_ALIASES = {
+	email: "https://www.googleapis.com/auth/userinfo.email",
+	profile: "https://www.googleapis.com/auth/userinfo.profile"
+};
 /**
 * Decodifica in modo sicuro il payload del JWT (id_token)
 * gestendo correttamente la codifica base64url.
@@ -31,21 +30,21 @@ const parseJwtEmail = (idToken) => {
 		return null;
 	}
 };
-const GoogleOAuthControls = ({ token, getToken, revokeToken, isScriptLoaded }) => {
+const GoogleOAuthControls = ({ scopes, token, getToken, revokeToken }) => {
 	const googleLogin = (0, _react_oauth_google.useGoogleLogin)({
 		flow: "auth-code",
 		onSuccess: ({ code }) => getToken(code),
-		scope: SCOPES
+		scope: scopes.join(" ")
 	});
 	const userEmail = (0, _wordpress_element.useMemo)(() => parseJwtEmail(token?.id_token), [token?.id_token]);
 	const hasRequiredScopes = (0, _wordpress_element.useMemo)(() => {
-		if (!isScriptLoaded || !token?.access_token || !token?.scope) return false;
-		return (0, _react_oauth_google.hasGrantedAnyScopeGoogle)(token, "https://www.googleapis.com/auth/webmasters.readonly", "https://www.googleapis.com/auth/siteverification");
-	}, [token, isScriptLoaded]);
+		const normalizedScopes = scopes.map((scope) => SCOPE_ALIASES[scope] ?? scope);
+		return (0, _react_oauth_google.hasGrantedAllScopesGoogle)(token, normalizedScopes[0], ...normalizedScopes.slice(1));
+	}, [token, scopes]);
 	const isAuthenticated = Boolean(token?.id_token);
 	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 		className: "google-oauth-controls",
-		children: [isScriptLoaded && isAuthenticated && !hasRequiredScopes && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
+		children: [isAuthenticated && !hasRequiredScopes && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
 			status: "error",
 			isDismissible: false,
 			children: (0, _wordpress_i18n.__)("Permissions missing. Please login again and grant all requested Google Search Console permissions.", "search-console")
@@ -75,11 +74,10 @@ const GoogleOAuthControls = ({ token, getToken, revokeToken, isScriptLoaded }) =
 		})]
 	});
 };
-const GoogleOAuth = ({ credentials, token, getToken, revokeToken }) => {
+const GoogleOAuth = ({ credentials, token, getToken, revokeToken, scopes }) => {
 	const clientId = credentials?.client_id?.trim();
-	const clientSecret = credentials?.client_secret?.trim();
 	const [isScriptLoaded, setIsScriptLoaded] = (0, _wordpress_element.useState)(false);
-	if (!clientId || !clientSecret) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
+	if (!clientId) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
 		status: "warning",
 		isDismissible: false,
 		children: (0, _wordpress_i18n.__)("You must insert a Client Id and a Client secret to correctly request your authentication token.", "search-console")
@@ -87,11 +85,11 @@ const GoogleOAuth = ({ credentials, token, getToken, revokeToken }) => {
 	return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_react_oauth_google.GoogleOAuthProvider, {
 		clientId,
 		onScriptLoadSuccess: () => setIsScriptLoaded(true),
-		children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(GoogleOAuthControls, {
+		children: isScriptLoaded && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(GoogleOAuthControls, {
 			token,
 			getToken,
 			revokeToken,
-			isScriptLoaded
+			scopes
 		})
 	});
 };

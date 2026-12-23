@@ -11,6 +11,12 @@ import { SearchConsoleSiteField } from './site-select';
 import { SiteVerificationField } from './verification-field';
 import { RolesField } from './role-field';
 
+const GOOGLE_SCOPES = [
+	'https://www.googleapis.com/auth/webmasters.readonly',
+	'https://www.googleapis.com/auth/siteverification',
+	'email',
+];
+
 function GoogleOAuthField( { data, onChange }: DataFormControlProps< any > ) {
 	const handleGetToken = async ( code: string ) => {
 		try {
@@ -56,6 +62,7 @@ function GoogleOAuthField( { data, onChange }: DataFormControlProps< any > ) {
 				token={ data?.token || null }
 				getToken={ handleGetToken }
 				revokeToken={ handleRevokeToken }
+				scopes={ GOOGLE_SCOPES }
 			/>
 		</>
 	);

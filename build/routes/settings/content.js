@@ -87298,20 +87298,19 @@ function useGoogleLogin({ flow = "implicit", scope = "", onSuccess, onError, onN
 	return flow === "implicit" ? loginImplicitFlow : loginAuthCodeFlow;
 }
 /**
-* Checks if the user granted any of the specified scope or scopes.
-* @returns True if any of the scopes are granted
+* Checks if the user granted all the specified scope or scopes
+* @returns True if all the scopes are granted
 */
-function hasGrantedAnyScopeGoogle(tokenResponse, firstScope, ...restScopes) {
+function hasGrantedAllScopesGoogle(tokenResponse, firstScope, ...restScopes) {
 	if (!window.google) return false;
-	return window.google.accounts.oauth2.hasGrantedAnyScope(tokenResponse, firstScope, ...restScopes);
+	return window.google.accounts.oauth2.hasGrantedAllScopes(tokenResponse, firstScope, ...restScopes);
 }
 
 // packages/oauth/src/oauth.tsx
-const SCOPES = [
-	"https://www.googleapis.com/auth/webmasters.readonly",
-	"https://www.googleapis.com/auth/siteverification",
-	"email"
-].join(" ");
+const SCOPE_ALIASES = {
+	email: "https://www.googleapis.com/auth/userinfo.email",
+	profile: "https://www.googleapis.com/auth/userinfo.profile"
+};
 /**
 * Decodifica in modo sicuro il payload del JWT (id_token)
 * gestendo correttamente la codifica base64url.
@@ -87329,21 +87328,21 @@ const parseJwtEmail = (idToken) => {
 		return null;
 	}
 };
-const GoogleOAuthControls = ({ token, getToken, revokeToken, isScriptLoaded }) => {
+const GoogleOAuthControls = ({ scopes, token, getToken, revokeToken }) => {
 	const googleLogin = useGoogleLogin({
 		flow: "auth-code",
 		onSuccess: ({ code }) => getToken(code),
-		scope: SCOPES
+		scope: scopes.join(" ")
 	});
 	const userEmail = (0, import_element.useMemo)(() => parseJwtEmail(token?.id_token), [token?.id_token]);
 	const hasRequiredScopes = (0, import_element.useMemo)(() => {
-		if (!isScriptLoaded || !token?.access_token || !token?.scope) return false;
-		return hasGrantedAnyScopeGoogle(token, "https://www.googleapis.com/auth/webmasters.readonly", "https://www.googleapis.com/auth/siteverification");
-	}, [token, isScriptLoaded]);
+		const normalizedScopes = scopes.map((scope) => SCOPE_ALIASES[scope] ?? scope);
+		return hasGrantedAllScopesGoogle(token, normalizedScopes[0], ...normalizedScopes.slice(1));
+	}, [token, scopes]);
 	const isAuthenticated = Boolean(token?.id_token);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "google-oauth-controls",
-		children: [isScriptLoaded && isAuthenticated && !hasRequiredScopes && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_components.Notice, {
+		children: [isAuthenticated && !hasRequiredScopes && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_components.Notice, {
 			status: "error",
 			isDismissible: false,
 			children: (0, import_i18n.__)("Permissions missing. Please login again and grant all requested Google Search Console permissions.", "search-console")
@@ -87373,11 +87372,10 @@ const GoogleOAuthControls = ({ token, getToken, revokeToken, isScriptLoaded }) =
 		})]
 	});
 };
-const GoogleOAuth = ({ credentials, token, getToken, revokeToken }) => {
+const GoogleOAuth = ({ credentials, token, getToken, revokeToken, scopes }) => {
 	const clientId = credentials?.client_id?.trim();
-	const clientSecret = credentials?.client_secret?.trim();
 	const [isScriptLoaded, setIsScriptLoaded] = (0, import_element.useState)(false);
-	if (!clientId || !clientSecret) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_components.Notice, {
+	if (!clientId) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_components.Notice, {
 		status: "warning",
 		isDismissible: false,
 		children: (0, import_i18n.__)("You must insert a Client Id and a Client secret to correctly request your authentication token.", "search-console")
@@ -87385,11 +87383,11 @@ const GoogleOAuth = ({ credentials, token, getToken, revokeToken }) => {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleOAuthProvider, {
 		clientId,
 		onScriptLoadSuccess: () => setIsScriptLoaded(true),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleOAuthControls, {
+		children: isScriptLoaded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GoogleOAuthControls, {
 			token,
 			getToken,
 			revokeToken,
-			isScriptLoaded
+			scopes
 		})
 	});
 };
@@ -87530,6 +87528,11 @@ function RolesField({ data, field, onChange }) {
 }
 
 // routes/settings/constants.tsx
+const GOOGLE_SCOPES = [
+	"https://www.googleapis.com/auth/webmasters.readonly",
+	"https://www.googleapis.com/auth/siteverification",
+	"email"
+];
 function GoogleOAuthField({ data, onChange }) {
 	const handleGetToken = async (code) => {
 		try {
@@ -87561,7 +87564,8 @@ function GoogleOAuthField({ data, onChange }) {
 		credentials: data?.credentials,
 		token: data?.token || null,
 		getToken: handleGetToken,
-		revokeToken: handleRevokeToken
+		revokeToken: handleRevokeToken,
+		scopes: GOOGLE_SCOPES
 	}) });
 }
 function PostTypesToggleField({ data, field, onChange }) {

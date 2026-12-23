@@ -3,6 +3,7 @@ import { Notice, Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	GoogleOAuthProvider,
+	hasGrantedAllScopesGoogle,
 	hasGrantedAnyScopeGoogle,
 	useGoogleLogin,
 	type CodeResponse,
@@ -11,7 +12,6 @@ import {
 
 interface Credentials {
 	client_id?: string;
-	client_secret?: string;
 }
 
 interface GoogleToken {
@@ -21,24 +21,22 @@ interface GoogleToken {
 }
 
 interface GoogleOAuthControlsProps {
+	/** Google OAuth scopes to request, e.g. `[ 'email' ]`. */
+	scopes: readonly string[];
 	token?: GoogleToken | null;
 	getToken: ( code: string ) => void;
 	revokeToken: () => void;
-	isScriptLoaded: boolean;
 }
 
-interface GoogleOAuthProps extends Omit<
-	GoogleOAuthControlsProps,
-	'isScriptLoaded'
-> {
+interface GoogleOAuthProps extends GoogleOAuthControlsProps {
 	credentials?: Credentials | null;
 }
 
-const SCOPES = [
-	'https://www.googleapis.com/auth/webmasters.readonly',
-	'https://www.googleapis.com/auth/siteverification',
-	'email',
-].join( ' ' );
+// Google accetta questi alias nella richiesta, ma nel token restituisce l'URL completo.
+const SCOPE_ALIASES: Record< string, string > = {
+	email: 'https://www.googleapis.com/auth/userinfo.email',
+	profile: 'https://www.googleapis.com/auth/userinfo.profile',
+};
 
 /**
  * Decodifica in modo sicuro il payload del JWT (id_token)
@@ -72,15 +70,15 @@ const parseJwtEmail = ( idToken?: string | null ): string | null => {
 };
 
 const GoogleOAuthControls = ( {
+	scopes,
 	token,
 	getToken,
 	revokeToken,
-	isScriptLoaded,
 }: GoogleOAuthControlsProps ) => {
 	const googleLogin = useGoogleLogin( {
 		flow: 'auth-code',
 		onSuccess: ( { code }: CodeResponse ) => getToken( code ),
-		scope: SCOPES,
+		scope: scopes.join( ' ' ),
 	} );
 
 	const userEmail = useMemo(
@@ -89,22 +87,22 @@ const GoogleOAuthControls = ( {
 	);
 
 	const hasRequiredScopes = useMemo( () => {
-		if ( ! isScriptLoaded || ! token?.access_token || ! token?.scope ) {
-			return false;
-		}
-
-		return hasGrantedAnyScopeGoogle(
-			token as TokenResponse,
-			'https://www.googleapis.com/auth/webmasters.readonly',
-			'https://www.googleapis.com/auth/siteverification'
+		const normalizedScopes = scopes.map(
+			( scope ) => SCOPE_ALIASES[ scope ] ?? scope
 		);
-	}, [ token, isScriptLoaded ] );
+
+		return hasGrantedAllScopesGoogle(
+			token as TokenResponse,
+			normalizedScopes[ 0 ],
+			...normalizedScopes.slice( 1 )
+		);
+	}, [ token, scopes ] );
 
 	const isAuthenticated = Boolean( token?.id_token );
 
 	return (
 		<div className="google-oauth-controls">
-			{ isScriptLoaded && isAuthenticated && ! hasRequiredScopes && (
+			{ isAuthenticated && ! hasRequiredScopes && (
 				<Notice status="error" isDismissible={ false }>
 					{ __(
 						'Permissions missing. Please login again and grant all requested Google Search Console permissions.',
@@ -155,12 +153,12 @@ export const GoogleOAuth = ( {
 	token,
 	getToken,
 	revokeToken,
+	scopes,
 }: GoogleOAuthProps ) => {
 	const clientId = credentials?.client_id?.trim();
-	const clientSecret = credentials?.client_secret?.trim();
 	const [ isScriptLoaded, setIsScriptLoaded ] = useState( false );
 
-	if ( ! clientId || ! clientSecret ) {
+	if ( ! clientId ) {
 		return (
 			<Notice status="warning" isDismissible={ false }>
 				{ __(
@@ -176,12 +174,14 @@ export const GoogleOAuth = ( {
 			clientId={ clientId }
 			onScriptLoadSuccess={ () => setIsScriptLoaded( true ) }
 		>
-			<GoogleOAuthControls
-				token={ token }
-				getToken={ getToken }
-				revokeToken={ revokeToken }
-				isScriptLoaded={ isScriptLoaded }
-			/>
+			{ isScriptLoaded && (
+				<GoogleOAuthControls
+					token={ token }
+					getToken={ getToken }
+					revokeToken={ revokeToken }
+					scopes={ scopes }
+				/>
+			) }
 		</GoogleOAuthProvider>
 	);
 };
