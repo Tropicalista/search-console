@@ -19,5 +19,6 @@ function initWidget() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initWidget);
 else initWidget();
+export { SearchAnalyticsWidget };
 
 //# sourceMappingURL=index.mjs.map

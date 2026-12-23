@@ -24,5 +24,11 @@ function initWidget() {
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initWidget);
 else initWidget();
+Object.defineProperty(exports, "SearchAnalyticsWidget", {
+	enumerable: true,
+	get: function() {
+		return __widget_tsx.SearchAnalyticsWidget;
+	}
+});
 
 //# sourceMappingURL=index.cjs.map

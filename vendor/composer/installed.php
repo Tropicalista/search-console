@@ -3,11 +3,11 @@
         'name' => 'tropicalista/searchconsole',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '5ae32f97603c7d8cbf1494b59ebe2c091bbdbb26',
+        'reference' => '2ee743b92ef2bdd62bdd376af6e9c808907bbaa4',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'dev' => true,
+        'dev' => false,
     ),
     'versions' => array(
         'appsero/client' => array(
@@ -24,7 +24,7 @@
         'tropicalista/searchconsole' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '5ae32f97603c7d8cbf1494b59ebe2c091bbdbb26',
+            'reference' => '2ee743b92ef2bdd62bdd376af6e9c808907bbaa4',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

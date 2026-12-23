@@ -40,3 +40,5 @@ if ( document.readyState === 'loading' ) {
 } else {
 	initWidget();
 }
+
+export { SearchAnalyticsWidget };
