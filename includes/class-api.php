@@ -157,7 +157,7 @@ class Api {
 
 					return new \WP_Error(
 						'google_token_revoked',
-						__( 'L’accesso a Google è stato revocato. Ricollega il tuo account.', 'search-console' ),
+						__( 'L\'accesso a Google è stato revocato. Ricollega il tuo account.', 'search-console' ),
 						array( 'status' => 401 )
 					);
 				}

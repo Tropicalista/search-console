@@ -159,6 +159,9 @@ class Settings {
 						$sanitized['token'][ $clean_key ] = sanitize_text_field( (string) $value );
 					}
 				}
+				if ( empty( $sanitized['token']['refresh_token'] ) && ! empty( $existing['token']['refresh_token'] ) ) {
+					$sanitized['token']['refresh_token'] = $existing['token']['refresh_token'];
+				}
 			}
 		}
 

@@ -52,7 +52,29 @@ class Rest {
 	 * Register the routes for the objects of the controller.
 	 */
 	public function register_routes() {
+		register_rest_route(
+			$this->namespace,
+			'config',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'permission_callback' => fn() => current_user_can( 'search_console' ),
+				'callback'            => function () {
+					$token = $this->api->get_access_token( true );
+					if ( is_wp_error( $token ) ) {
+						return $token;
+					}
+					$option = get_option( $this->option_key, array() );
 
+					return array(
+						'site'  => $option['site'] ?? '',
+						// Mai il refresh_token.
+						'token' => $token
+							? array_intersect_key( $token, array_flip( array( 'access_token', 'expires_in', 'created_at' ) ) )
+							: null,
+					);
+				},
+			)
+		);
 		register_rest_route(
 			$this->namespace,
 			'revoke',
@@ -143,7 +165,12 @@ class Rest {
 			return new \WP_Error( 'missing_refresh_token', 'Token non trovato', array( 'status' => 401 ) );
 		}
 
-		return rest_ensure_response( $token );
+		return rest_ensure_response(
+			array_intersect_key(
+				$token,
+				array_flip( array( 'access_token', 'expires_in', 'created_at' ) )
+			)
+		);
 	}
 
 

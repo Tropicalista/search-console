@@ -48,4 +48,12 @@
 		</properties>
 	</rule>
 
+	<rule ref="WordPress.WP.Capabilities.Unknown">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="search_console"/>
+			</property>
+		</properties>
+	</rule>
+
 </ruleset>

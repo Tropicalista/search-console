@@ -1,66 +1,18 @@
 import {
-	SettingsContent,
-	useSettingsForm,
-	Help,
-	LoadingSpinner,
+	SettingsProvider,
+	SettingsHeaderActionsSlot,
 } from '@pdf-embed/admin-ui';
 import { Page } from '@wordpress/admin-ui';
-import { Button } from '@wordpress/ui';
-import { fields, description } from './constants';
-import type { Form } from '@wordpress/dataviews';
 import { useParams, Link, useNavigate } from '@wordpress/route';
 import { __ } from '@wordpress/i18n';
-import { database } from '@wordpress/icons';
 import { useEffect } from '@wordpress/element';
-import { SearchConsoleDashboard } from './search-console-dashboard';
+import { SearchConsoleDashboard } from './dashboard';
+import { SearchConsoleSettings } from './settings';
 
 // @ts-expect-error SVG assets are resolved by the build tool.
 import logo from '../../assets/logo.svg';
 
-const form: Form = {
-	fields: [
-		{
-			id: 'permalinks',
-			layout: {
-				type: 'card' as const,
-				isCollapsible: false,
-				headingLevel: 1,
-			},
-			children: [ 'login' ],
-		},
-		{
-			id: 'options',
-			label: __( 'Options' ),
-			layout: {
-				type: 'card' as const,
-				isCollapsible: false,
-				headingLevel: 1,
-			},
-			children: [ 'site', 'siteVerification', 'meta', 'postTypes' ],
-		},
-		{
-			id: 'google_credentials',
-			label: __( 'Google Credentials', 'search-console' ),
-			description,
-			layout: {
-				type: 'card' as const,
-				isCollapsible: false,
-				headingLevel: 1,
-			},
-			children: [ 'connectionNotice', 'client_id', 'client_secret' ],
-		},
-	],
-};
-
 function Stage() {
-	const formState = useSettingsForm( {
-		optionName: 'search_console',
-		fields,
-		form,
-	} );
-
-	const { data } = formState;
-
 	const navigate = useNavigate();
 	const { tab = 'dashboard' } = useParams( { strict: false } ) as {
 		tab?: string;
@@ -129,60 +81,38 @@ function Stage() {
 		};
 	}, [ tab, navigate ] );
 
-	if ( ! formState.hasResolved ) {
-		return <LoadingSpinner />;
-	}
-
 	return (
-		<Page
-			title="Search Console"
-			hasPadding={ true }
-			visual={ <img src={ logo } alt="" /> }
-			components={ {
-				link: ( { href, children, ...props } ) => (
-					<Link { ...props } to={ href }>
-						{ children }
-					</Link>
-				),
-			} }
-			navigation={ {
-				currentHref: `/${ tab }`,
-				items: [
-					{
-						label: __( 'Dashboard', 'search-console' ),
-						href: '/dashboard',
-					},
-					{
-						label: __( 'Settings', 'search-console' ),
-						href: '/settings',
-					},
-				],
-			} }
-			actions={
-				tab === 'settings' && (
-					<Button
-						type="submit"
-						variant="solid"
-						size="compact"
-						loading={ formState.isSaving }
-						disabled={ formState.isSaving || ! formState.hasEdits }
-						onClick={ formState.save }
-					>
-						<Button.Icon icon={ database } />
-						{ __( 'Salva impostazioni', 'search-console' ) }
-					</Button>
-				)
-			}
-		>
-			{ tab === 'dashboard' && <SearchConsoleDashboard data={ data } /> }
-			{ tab === 'settings' && (
-				<SettingsContent
-					optionName="search_console"
-					formState={ formState }
-					sidebar={ <Help wpSlug="search-console" /> }
-				/>
-			) }
-		</Page>
+		<SettingsProvider>
+			<Page
+				title="Search Console"
+				hasPadding={ true }
+				visual={ <img src={ logo } alt="" /> }
+				components={ {
+					link: ( { href, children, ...props } ) => (
+						<Link { ...props } to={ href }>
+							{ children }
+						</Link>
+					),
+				} }
+				navigation={ {
+					currentHref: `/${ tab }`,
+					items: [
+						{
+							label: __( 'Dashboard', 'search-console' ),
+							href: '/dashboard',
+						},
+						{
+							label: __( 'Settings', 'search-console' ),
+							href: '/settings',
+						},
+					],
+				} }
+				actions={ <SettingsHeaderActionsSlot /> }
+			>
+				{ tab === 'dashboard' && <SearchConsoleDashboard /> }
+				{ tab === 'settings' && <SearchConsoleSettings /> }
+			</Page>
+		</SettingsProvider>
 	);
 }
 
