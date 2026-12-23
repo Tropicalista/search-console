@@ -23,8 +23,7 @@ export interface SearchAnalyticsQuery {
 
 export interface SearchAnalyticsProps {
 	token: GoogleTokenData | null;
-	nonce?: string;
-	settings: SearchConsoleSettings;
+	site?: string;
 	query: SearchAnalyticsQuery;
 }
 

@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { Notice, Spinner } from '@wordpress/components';
 import { Chart } from 'react-google-charts';
-import { useGapiClient } from '@search-console/gapi';
-import { SEARCH_CONSOLE_DOCS, SearchAnalyticsProps } from './types';
+import apiFetch from '@wordpress/api-fetch';
+import { SearchAnalyticsProps, SearchAnalyticsRow } from './types';
 import {
 	METRICS,
 	MetricKey,
@@ -14,16 +14,9 @@ import {
 import styles from './style.module.css';
 
 export function SearchAnalyticsChart( {
-	token,
-	nonce,
-	settings,
 	query,
 }: SearchAnalyticsProps ) {
-	console.log( token, settings );
-
-	const [ rows, setRows ] = useState< gapi.client.webmasters.ApiDataRow[] >(
-		[]
-	);
+	const [ rows, setRows ] = useState< SearchAnalyticsRow[] >( [] );
 	const [ isLoading, setIsLoading ] = useState( false );
 	const [ apiError, setApiError ] = useState< string | null >( null );
 
@@ -38,21 +31,7 @@ export function SearchAnalyticsChart( {
 
 	const queryKey = JSON.stringify( query );
 
-	const {
-		isReady,
-		error: initError,
-		executeRequest,
-	} = useGapiClient( {
-		token,
-		discoveryDocs: SEARCH_CONSOLE_DOCS,
-		nonce,
-	} );
-
 	useEffect( () => {
-		if ( ! isReady || ! settings?.site ) {
-			return;
-		}
-
 		let isMounted = true;
 		const parsedQuery = JSON.parse( queryKey );
 
@@ -61,22 +40,24 @@ export function SearchAnalyticsChart( {
 			setApiError( null );
 
 			try {
-				const response = await executeRequest( () =>
-					gapi.client.webmasters.searchanalytics.query( {
+				const response = await apiFetch< {
+					rows?: SearchAnalyticsRow[];
+				} >( {
+					path: '/search-console/v1/query',
+					method: 'POST',
+					data: {
 						...parsedQuery,
-						siteUrl: settings.site,
 						dimensions: [ 'date' ],
-						fields: 'rows',
-					} )
-				);
+					},
+				} );
 
 				if ( isMounted ) {
-					setRows( response.result.rows || [] );
+					setRows( response.rows || [] );
 				}
 			} catch ( err: any ) {
 				if ( isMounted ) {
 					setApiError(
-						err?.result?.error?.message ||
+						err?.message ||
 							'Errore durante il recupero dei dati di Search Analytics.'
 					);
 				}
@@ -92,7 +73,7 @@ export function SearchAnalyticsChart( {
 		return () => {
 			isMounted = false;
 		};
-	}, [ isReady, settings?.site, queryKey, executeRequest ] );
+	}, [ queryKey ] );
 
 	const toggleMetric = ( key: MetricKey ) => {
 		const activeCount =
@@ -121,31 +102,27 @@ export function SearchAnalyticsChart( {
 		[ activeMetrics ]
 	);
 
-	if ( initError || apiError ) {
+	if ( apiError ) {
 		return (
 			<Notice status="error" isDismissible={ false }>
-				{ apiError || 'Errore di inizializzazione Google API.' }
+				{ apiError }
 			</Notice>
 		);
 	}
 
-	if ( ! token?.access_token || ! settings?.site ) {
-		return (
-			<Notice status="warning" isDismissible={ false }>
-				{ __(
-					'Collega il tuo account Google e seleziona una proprietà nelleimpostazioni per visualizzare i dati.',
-					'search-console'
-				) }
-			</Notice>
-		);
-	}
-
-	if ( ! isReady || isLoading ) {
+	if ( isLoading ) {
 		return <Spinner />;
 	}
 
 	if ( rows.length === 0 ) {
-		return <p>Nessun dato disponibile per il periodo selezionato.</p>;
+		return (
+			<p>
+				{ __(
+					'No data available for the selected period.',
+					'search-console'
+				) }
+			</p>
+		);
 	}
 
 	return (
