@@ -23,6 +23,7 @@ add_action(
 	function () {
 		( new \Search_Console\Settings() )->register();
 		( new \Search_Console\Rest() )->register();
+		( new \Search_Console\Query() )->register();
 		( new \Search_Console\Admin() )->register();
 		( new \Search_Console\Dashboard_Widget() )->register();
 		( new \Search_Console\Posts_Columns() )->register();

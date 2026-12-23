@@ -15,9 +15,10 @@ import styles from './style.module.css';
 
 export function SearchAnalyticsChart( {
 	query,
-}: SearchAnalyticsProps ) {
+	onError,
+}: SearchAnalyticsProps & { onError?: ( code: string ) => void } ) {
 	const [ rows, setRows ] = useState< SearchAnalyticsRow[] >( [] );
-	const [ isLoading, setIsLoading ] = useState( false );
+	const [ isLoading, setIsLoading ] = useState( true );
 	const [ apiError, setApiError ] = useState< string | null >( null );
 
 	const [ visibleMetrics, setVisibleMetrics ] = useState<
@@ -56,9 +57,14 @@ export function SearchAnalyticsChart( {
 				}
 			} catch ( err: any ) {
 				if ( isMounted ) {
+					onError?.( err?.code );
+
 					setApiError(
 						err?.message ||
-							'Errore durante il recupero dei dati di Search Analytics.'
+							__(
+								'Error while retrieving Search Analytics data.',
+								'search-console'
+							)
 					);
 				}
 			} finally {

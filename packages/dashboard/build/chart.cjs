@@ -3,14 +3,37 @@ Object.defineProperties(exports, {
 	__esModule: { value: true },
 	[Symbol.toStringTag]: { value: "Module" }
 });
+// \0rolldown/runtime.js
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
+	}
+	return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", {
+	value: mod,
+	enumerable: true
+}) : target, mod));
 let _wordpress_element = require("@wordpress/element");
 let _wordpress_i18n = require("@wordpress/i18n");
 let _wordpress_components = require("@wordpress/components");
 let react_google_charts = require("react-google-charts");
-let _search_console_gapi = require("@search-console/gapi");
-let __types_ts = require("./types.cjs");
+let _wordpress_api_fetch = require("@wordpress/api-fetch");
 let __chart_config_ts = require("./chart-config.cjs");
 let react_jsx_runtime = require("react/jsx-runtime");
+_wordpress_api_fetch = __toESM(_wordpress_api_fetch);
 // node_modules/.pnpm/@wordpress+style-runtime@0.17.0/node_modules/@wordpress/style-runtime/src/index.ts
 const STYLE_HASH_ATTRIBUTE = "data-wp-hash";
 /**
@@ -136,10 +159,9 @@ var style_module_default = {
 	"pageLink": "_2199b0268cc0f752__pageLink"
 };
 // packages/dashboard/src/chart.tsx
-function SearchAnalyticsChart({ token, nonce, settings, query }) {
-	console.log(token, settings);
+function SearchAnalyticsChart({ query, onError }) {
 	const [rows, setRows] = (0, _wordpress_element.useState)([]);
-	const [isLoading, setIsLoading] = (0, _wordpress_element.useState)(false);
+	const [isLoading, setIsLoading] = (0, _wordpress_element.useState)(true);
 	const [apiError, setApiError] = (0, _wordpress_element.useState)(null);
 	const [visibleMetrics, setVisibleMetrics] = (0, _wordpress_element.useState)({
 		clicks: true,
@@ -148,28 +170,27 @@ function SearchAnalyticsChart({ token, nonce, settings, query }) {
 		position: false
 	});
 	const queryKey = JSON.stringify(query);
-	const { isReady, error: initError, executeRequest } = (0, _search_console_gapi.useGapiClient)({
-		token,
-		discoveryDocs: __types_ts.SEARCH_CONSOLE_DOCS,
-		nonce
-	});
 	(0, _wordpress_element.useEffect)(() => {
-		if (!isReady || !settings?.site) return;
 		let isMounted = true;
 		const parsedQuery = JSON.parse(queryKey);
 		async function fetchAnalytics() {
 			setIsLoading(true);
 			setApiError(null);
 			try {
-				const response = await executeRequest(() => gapi.client.webmasters.searchanalytics.query({
-					...parsedQuery,
-					siteUrl: settings.site,
-					dimensions: ["date"],
-					fields: "rows"
-				}));
-				if (isMounted) setRows(response.result.rows || []);
+				const response = await (0, _wordpress_api_fetch.default)({
+					path: "/search-console/v1/query",
+					method: "POST",
+					data: {
+						...parsedQuery,
+						dimensions: ["date"]
+					}
+				});
+				if (isMounted) setRows(response.rows || []);
 			} catch (err) {
-				if (isMounted) setApiError(err?.result?.error?.message || "Errore durante il recupero dei dati di Search Analytics.");
+				if (isMounted) {
+					onError?.(err?.code);
+					setApiError(err?.message || (0, _wordpress_i18n.__)("Error while retrieving Search Analytics data.", "search-console"));
+				}
 			} finally {
 				if (isMounted) setIsLoading(false);
 			}
@@ -178,12 +199,7 @@ function SearchAnalyticsChart({ token, nonce, settings, query }) {
 		return () => {
 			isMounted = false;
 		};
-	}, [
-		isReady,
-		settings?.site,
-		queryKey,
-		executeRequest
-	]);
+	}, [queryKey]);
 	const toggleMetric = (key) => {
 		const activeCount = Object.values(visibleMetrics).filter(Boolean).length;
 		if (visibleMetrics[key] && activeCount <= 1) return;
@@ -196,18 +212,13 @@ function SearchAnalyticsChart({ token, nonce, settings, query }) {
 	const summaryValues = (0, _wordpress_element.useMemo)(() => (0, __chart_config_ts.calculateSummary)(rows), [rows]);
 	const chartData = (0, _wordpress_element.useMemo)(() => (0, __chart_config_ts.buildChartData)(rows, activeMetrics), [rows, activeMetrics]);
 	const chartOptions = (0, _wordpress_element.useMemo)(() => (0, __chart_config_ts.buildChartOptions)(activeMetrics), [activeMetrics]);
-	if (initError || apiError) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
+	if (apiError) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
 		status: "error",
 		isDismissible: false,
-		children: apiError || "Errore di inizializzazione Google API."
+		children: apiError
 	});
-	if (!token?.access_token || !settings?.site) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
-		status: "warning",
-		isDismissible: false,
-		children: (0, _wordpress_i18n.__)("Collega il tuo account Google e seleziona una proprietà nelleimpostazioni per visualizzare i dati.", "search-console")
-	});
-	if (!isReady || isLoading) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Spinner, {});
-	if (rows.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: "Nessun dato disponibile per il periodo selezionato." });
+	if (isLoading) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Spinner, {});
+	if (rows.length === 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: (0, _wordpress_i18n.__)("No data available for the selected period.", "search-console") });
 	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 		className: style_module_default.chart,
 		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {

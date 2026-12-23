@@ -54,29 +54,6 @@ class Rest {
 	public function register_routes() {
 		register_rest_route(
 			$this->namespace,
-			'config',
-			array(
-				'methods'             => \WP_REST_Server::READABLE,
-				'permission_callback' => fn() => current_user_can( 'search_console' ),
-				'callback'            => function () {
-					$token = $this->api->get_access_token( true );
-					if ( is_wp_error( $token ) ) {
-						return $token;
-					}
-					$option = get_option( $this->option_key, array() );
-
-					return array(
-						'site'  => $option['site'] ?? '',
-						// Mai il refresh_token.
-						'token' => $token
-							? array_intersect_key( $token, array_flip( array( 'access_token', 'expires_in', 'created_at' ) ) )
-							: null,
-					);
-				},
-			)
-		);
-		register_rest_route(
-			$this->namespace,
 			'revoke',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
@@ -124,11 +101,13 @@ class Rest {
 		$code  = $request->get_param( 'code' );
 		$token = $this->api->generate_access_key( $code );
 
-		if ( ! is_wp_error( $token ) ) {
-			$this->save_token( $token );
+		if ( is_wp_error( $token ) ) {
 			return $token;
 		}
-		return $token;
+
+		$this->save_token( $token );
+
+		return $this->public_token( $token );
 	}
 
 	/**
@@ -139,14 +118,13 @@ class Rest {
 	 */
 	public function revoke_token( \WP_REST_Request $request ) {
 
-		$token = $request->get_param( 'token' );
-		$revoke = $this->api->revoke_token( $token );
-
 		$option = get_option( $this->option_key );
-		$option['token'] = false;
-		update_option( 'search_console', $option );
+		$revoke = $this->api->revoke_token( $option['token'] ?? '' );
 
-		return new \WP_REST_Response( $revoke );
+		$option['token'] = false;
+		update_option( $this->option_key, $option );
+
+		return rest_ensure_response( $revoke );
 	}
 
 	/**
@@ -165,12 +143,7 @@ class Rest {
 			return new \WP_Error( 'missing_refresh_token', 'Token non trovato', array( 'status' => 401 ) );
 		}
 
-		return rest_ensure_response(
-			array_intersect_key(
-				$token,
-				array_flip( array( 'access_token', 'expires_in', 'created_at' ) )
-			)
-		);
+		return rest_ensure_response( $this->public_token( $token ) );
 	}
 
 
@@ -209,5 +182,15 @@ class Rest {
 	 */
 	public function permissions_check() {
 		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * Campi del token che possono arrivare al browser.
+	 */
+	private function public_token( array $token ): array {
+		return array_intersect_key(
+			$token,
+			array_flip( array( 'access_token', 'expires_in', 'created_at', 'scope' ) )
+		);
 	}
 }

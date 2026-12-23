@@ -3,14 +3,37 @@ Object.defineProperties(exports, {
 	__esModule: { value: true },
 	[Symbol.toStringTag]: { value: "Module" }
 });
+// \0rolldown/runtime.js
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
+	}
+	return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", {
+	value: mod,
+	enumerable: true
+}) : target, mod));
 let _wordpress_element = require("@wordpress/element");
 let _wordpress_components = require("@wordpress/components");
 let _wordpress_dataviews = require("@wordpress/dataviews");
 let _wordpress_i18n = require("@wordpress/i18n");
-let _search_console_gapi = require("@search-console/gapi");
-let __types_ts = require("./types.cjs");
+let _wordpress_api_fetch = require("@wordpress/api-fetch");
 let __utils_ts = require("./utils.cjs");
 let react_jsx_runtime = require("react/jsx-runtime");
+_wordpress_api_fetch = __toESM(_wordpress_api_fetch);
 // node_modules/.pnpm/@wordpress+style-runtime@0.17.0/node_modules/@wordpress/style-runtime/src/index.ts
 const STYLE_HASH_ATTRIBUTE = "data-wp-hash";
 /**
@@ -158,10 +181,10 @@ const DIMENSION_TABS = [
 		columnLabel: "Devices"
 	}
 ];
-function SearchAnalyticsTable({ token, nonce, settings, query }) {
+function SearchAnalyticsTable({ query }) {
 	const [activeDimension, setActiveDimension] = (0, _wordpress_element.useState)("query");
 	const [rawRows, setRawRows] = (0, _wordpress_element.useState)([]);
-	const [isLoading, setIsLoading] = (0, _wordpress_element.useState)(false);
+	const [isLoading, setIsLoading] = (0, _wordpress_element.useState)(true);
 	const [apiError, setApiError] = (0, _wordpress_element.useState)(null);
 	const [view, setView] = (0, _wordpress_element.useState)({
 		type: "table",
@@ -183,28 +206,24 @@ function SearchAnalyticsTable({ token, nonce, settings, query }) {
 		filters: []
 	});
 	const queryKey = JSON.stringify(query);
-	const { isReady, error: initError, executeRequest } = (0, _search_console_gapi.useGapiClient)({
-		token,
-		discoveryDocs: __types_ts.SEARCH_CONSOLE_DOCS,
-		nonce
-	});
 	(0, _wordpress_element.useEffect)(() => {
-		if (!isReady || !settings?.site) return;
 		let isMounted = true;
 		const parsedQuery = JSON.parse(queryKey);
 		async function fetchDimensionData() {
 			setIsLoading(true);
 			setApiError(null);
 			try {
-				const response = await executeRequest(() => gapi.client.webmasters.searchanalytics.query({
-					...parsedQuery,
-					siteUrl: settings.site,
-					dimensions: [activeDimension],
-					rowLimit: parsedQuery.rowLimit ?? 1e3,
-					fields: "rows"
-				}));
+				const response = await (0, _wordpress_api_fetch.default)({
+					path: "/search-console/v1/query",
+					method: "POST",
+					data: {
+						...parsedQuery,
+						dimensions: [activeDimension],
+						rowLimit: parsedQuery.rowLimit ?? 1e3
+					}
+				});
 				if (isMounted) {
-					const mapped = (response.result.rows || []).map((row, idx) => {
+					const mapped = (response.rows || []).map((row, idx) => {
 						const rawKey = row.keys?.[0] || "";
 						const formattedValue = (0, __utils_ts.formatDimensionLabel)(activeDimension, rawKey);
 						return {
@@ -223,7 +242,7 @@ function SearchAnalyticsTable({ token, nonce, settings, query }) {
 					}));
 				}
 			} catch (err) {
-				if (isMounted) setApiError(err?.result?.error?.message || "Error while retrieving the Search Analytics table.");
+				if (isMounted) setApiError(err?.message || "Error while retrieving the Search Analytics table.");
 			} finally {
 				if (isMounted) setIsLoading(false);
 			}
@@ -232,13 +251,7 @@ function SearchAnalyticsTable({ token, nonce, settings, query }) {
 		return () => {
 			isMounted = false;
 		};
-	}, [
-		isReady,
-		settings?.site,
-		queryKey,
-		activeDimension,
-		executeRequest
-	]);
+	}, [queryKey, activeDimension]);
 	const currentTabConfig = (0, _wordpress_element.useMemo)(() => DIMENSION_TABS.find((t) => t.name === activeDimension) || DIMENSION_TABS[0], [activeDimension]);
 	const fields = (0, _wordpress_element.useMemo)(() => [
 		{
@@ -289,18 +302,18 @@ function SearchAnalyticsTable({ token, nonce, settings, query }) {
 		view,
 		fields
 	]);
-	if (initError || apiError) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
-		status: "error",
-		isDismissible: false,
-		children: apiError || "Google API initialization error."
-	});
 	return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 		className: style_module_default.tableWrapper,
 		children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.TabPanel, {
 			tabs: DIMENSION_TABS,
 			onSelect: (tabName) => setActiveDimension(tabName),
 			children: () => {
-				if (!isReady || isLoading) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				if (apiError) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Notice, {
+					status: "error",
+					isDismissible: false,
+					children: apiError
+				});
+				if (isLoading) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 					className: style_module_default.tableLoading,
 					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Spinner, {})
 				});

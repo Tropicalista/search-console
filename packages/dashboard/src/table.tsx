@@ -8,8 +8,8 @@ import {
 } from '@wordpress/dataviews';
 import { __ } from '@wordpress/i18n';
 // import '@wordpress/dataviews/build-style/style.css';
-import { useGapiClient } from '@search-console/gapi';
-import { SEARCH_CONSOLE_DOCS, SearchAnalyticsProps } from './types';
+import apiFetch from '@wordpress/api-fetch';
+import { SearchAnalyticsProps, SearchAnalyticsRow } from './types';
 import { formatDimensionLabel } from './utils';
 import styles from './style.module.css';
 
@@ -37,16 +37,11 @@ interface TableRowItem {
 	position: number;
 }
 
-export function SearchAnalyticsTable( {
-	token,
-	nonce,
-	settings,
-	query,
-}: SearchAnalyticsProps ) {
+export function SearchAnalyticsTable( { query }: SearchAnalyticsProps ) {
 	const [ activeDimension, setActiveDimension ] =
 		useState< DimensionKey >( 'query' );
 	const [ rawRows, setRawRows ] = useState< TableRowItem[] >( [] );
-	const [ isLoading, setIsLoading ] = useState( false );
+	const [ isLoading, setIsLoading ] = useState( true );
 	const [ apiError, setApiError ] = useState< string | null >( null );
 
 	// DataViews view state (default sorting by descending clicks)
@@ -72,21 +67,7 @@ export function SearchAnalyticsTable( {
 
 	const queryKey = JSON.stringify( query );
 
-	const {
-		isReady,
-		error: initError,
-		executeRequest,
-	} = useGapiClient( {
-		token,
-		discoveryDocs: SEARCH_CONSOLE_DOCS,
-		nonce,
-	} );
-
 	useEffect( () => {
-		if ( ! isReady || ! settings?.site ) {
-			return;
-		}
-
 		let isMounted = true;
 		const parsedQuery = JSON.parse( queryKey );
 
@@ -95,39 +76,41 @@ export function SearchAnalyticsTable( {
 			setApiError( null );
 
 			try {
-				const response = await executeRequest( () =>
-					gapi.client.webmasters.searchanalytics.query( {
+				const response = await apiFetch< {
+					rows?: SearchAnalyticsRow[];
+				} >( {
+					path: '/search-console/v1/query',
+					method: 'POST',
+					data: {
 						...parsedQuery,
-						siteUrl: settings.site,
 						dimensions: [ activeDimension ],
 						rowLimit: parsedQuery.rowLimit ?? 1000,
-						fields: 'rows',
-					} )
-				);
+					},
+				} );
 
 				if ( isMounted ) {
-					const mapped: TableRowItem[] = (
-						response.result.rows || []
-					).map( ( row, idx ) => {
-						const rawKey = row.keys?.[ 0 ] || '';
-						const formattedValue = formatDimensionLabel(
-							activeDimension,
-							rawKey
-						);
+					const mapped: TableRowItem[] = ( response.rows || [] ).map(
+						( row, idx ) => {
+							const rawKey = row.keys?.[ 0 ] || '';
+							const formattedValue = formatDimensionLabel(
+								activeDimension,
+								rawKey
+							);
 
-						return {
-							id: `${ activeDimension }-${ idx }-${ rawKey }`,
-							dimensionValue: formattedValue,
-							clicks: row.clicks ?? 0,
-							impressions: row.impressions ?? 0,
-							ctr: Number(
-								( ( row.ctr ?? 0 ) * 100 ).toFixed( 2 )
-							),
-							position: Number(
-								( row.position ?? 0 ).toFixed( 1 )
-							),
-						};
-					} );
+							return {
+								id: `${ activeDimension }-${ idx }-${ rawKey }`,
+								dimensionValue: formattedValue,
+								clicks: row.clicks ?? 0,
+								impressions: row.impressions ?? 0,
+								ctr: Number(
+									( ( row.ctr ?? 0 ) * 100 ).toFixed( 2 )
+								),
+								position: Number(
+									( row.position ?? 0 ).toFixed( 1 )
+								),
+							};
+						}
+					);
 
 					setRawRows( mapped );
 					// Return to page 1 when changing tabs or filters
@@ -136,7 +119,7 @@ export function SearchAnalyticsTable( {
 			} catch ( err: any ) {
 				if ( isMounted ) {
 					setApiError(
-						err?.result?.error?.message ||
+						err?.message ||
 							'Error while retrieving the Search Analytics table.'
 					);
 				}
@@ -152,7 +135,7 @@ export function SearchAnalyticsTable( {
 		return () => {
 			isMounted = false;
 		};
-	}, [ isReady, settings?.site, queryKey, activeDimension, executeRequest ] );
+	}, [ queryKey, activeDimension ] );
 
 	const currentTabConfig = useMemo(
 		() =>
@@ -223,14 +206,6 @@ export function SearchAnalyticsTable( {
 		return filterSortAndPaginate( rawRows, view, fields );
 	}, [ rawRows, view, fields ] );
 
-	if ( initError || apiError ) {
-		return (
-			<Notice status="error" isDismissible={ false }>
-				{ apiError || 'Google API initialization error.' }
-			</Notice>
-		);
-	}
-
 	return (
 		<div className={ styles.tableWrapper }>
 			<TabPanel
@@ -240,7 +215,14 @@ export function SearchAnalyticsTable( {
 				}
 			>
 				{ () => {
-					if ( ! isReady || isLoading ) {
+					if ( apiError ) {
+						return (
+							<Notice status="error" isDismissible={ false }>
+								{ apiError }
+							</Notice>
+						);
+					}
+					if ( isLoading ) {
 						return (
 							<div className={ styles.tableLoading }>
 								<Spinner />

@@ -24,7 +24,7 @@ const form: Form = {
 		},
 		{
 			id: 'options',
-			label: __( 'Options' ),
+			label: __( 'Options', 'search-console' ),
 			layout: {
 				type: 'card' as const,
 				isCollapsible: false,

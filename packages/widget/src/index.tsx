@@ -18,7 +18,7 @@ function initWidget() {
 
 	try {
 		const data: WidgetConfig = JSON.parse( container.dataset.config );
-		console.log( data );
+
 		createRoot( container ).render(
 			<SearchAnalyticsWidget
 				token={ data.token }

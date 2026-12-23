@@ -37,7 +37,7 @@ class Query {
 			'/query',
 			array(
 				'methods'             => \WP_REST_Server::CREATABLE,
-				'permission_callback' => fn() => current_user_can( Capabilities::VIEW ),
+				'permission_callback' => fn() => current_user_can( 'search_console' ),
 				'callback'            => array( $this, 'query' ),
 				'args'                => array(
 					'startDate'             => $date,
@@ -62,6 +62,10 @@ class Query {
 							'type'                 => 'object',
 							'additionalProperties' => false,
 							'properties'           => array(
+								'groupType' => array(
+									'type' => 'string',
+									'enum' => array( 'and' ),
+								),
 								'filters' => array(
 									'type'  => 'array',
 									'items' => array(

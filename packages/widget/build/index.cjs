@@ -12,7 +12,6 @@ function initWidget() {
 	if (!container?.dataset.config) return;
 	try {
 		const data = JSON.parse(container.dataset.config);
-		console.log(data);
 		(0, _wordpress_element.createRoot)(container).render(/* @__PURE__ */ (0, react_jsx_runtime.jsx)(__widget_tsx.SearchAnalyticsWidget, {
 			token: data.token,
 			nonce: data.nonce,

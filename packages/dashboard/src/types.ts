@@ -22,8 +22,6 @@ export interface SearchAnalyticsQuery {
 }
 
 export interface SearchAnalyticsProps {
-	token: GoogleTokenData | null;
-	site?: string;
 	query: SearchAnalyticsQuery;
 }
 

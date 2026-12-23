@@ -15,7 +15,7 @@ return array(
 		'name'        => 'settings',
 		'path'        => '/{-$tab}',
 		'page'        => 'search-console-dashboard',
-		'has_route'   => false,
+		'has_route'   => true,
 		'has_content' => true,
 	)
 );

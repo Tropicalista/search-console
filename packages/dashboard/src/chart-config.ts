@@ -1,4 +1,6 @@
 // chartConfig.ts
+import type { SearchAnalyticsRow } from './types';
+
 export type MetricKey = 'clicks' | 'impressions' | 'ctr' | 'position';
 
 export interface MetricConfig {
@@ -77,7 +79,7 @@ export function buildChartOptions( activeMetrics: MetricConfig[] ) {
 }
 
 export function buildChartData(
-	rows: gapi.client.webmasters.ApiDataRow[],
+	rows: SearchAnalyticsRow[],
 	activeMetrics: MetricConfig[]
 ) {
 	const header = [
@@ -109,7 +111,7 @@ export function buildChartData(
 	return [ header, ...body ];
 }
 
-export function calculateSummary( rows: gapi.client.webmasters.ApiDataRow[] ) {
+export function calculateSummary( rows: SearchAnalyticsRow[] ) {
 	const totalClicks = rows.reduce(
 		( acc, row ) => acc + ( row.clicks ?? 0 ),
 		0

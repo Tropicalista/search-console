@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from "@wordpress/element";
 import { Notice, Spinner, TabPanel } from "@wordpress/components";
 import { DataViews, filterSortAndPaginate } from "@wordpress/dataviews";
 import { __ } from "@wordpress/i18n";
-import { useGapiClient } from "@search-console/gapi";
-import { SEARCH_CONSOLE_DOCS } from "./types.mjs";
+import apiFetch from "@wordpress/api-fetch";
 import { formatDimensionLabel } from "./utils.mjs";
 import { jsx } from "react/jsx-runtime";
 // node_modules/.pnpm/@wordpress+style-runtime@0.17.0/node_modules/@wordpress/style-runtime/src/index.ts
@@ -153,10 +152,10 @@ const DIMENSION_TABS = [
 		columnLabel: "Devices"
 	}
 ];
-function SearchAnalyticsTable({ token, nonce, settings, query }) {
+function SearchAnalyticsTable({ query }) {
 	const [activeDimension, setActiveDimension] = useState("query");
 	const [rawRows, setRawRows] = useState([]);
-	const [isLoading, setIsLoading] = useState(false);
+	const [isLoading, setIsLoading] = useState(true);
 	const [apiError, setApiError] = useState(null);
 	const [view, setView] = useState({
 		type: "table",
@@ -178,28 +177,24 @@ function SearchAnalyticsTable({ token, nonce, settings, query }) {
 		filters: []
 	});
 	const queryKey = JSON.stringify(query);
-	const { isReady, error: initError, executeRequest } = useGapiClient({
-		token,
-		discoveryDocs: SEARCH_CONSOLE_DOCS,
-		nonce
-	});
 	useEffect(() => {
-		if (!isReady || !settings?.site) return;
 		let isMounted = true;
 		const parsedQuery = JSON.parse(queryKey);
 		async function fetchDimensionData() {
 			setIsLoading(true);
 			setApiError(null);
 			try {
-				const response = await executeRequest(() => gapi.client.webmasters.searchanalytics.query({
-					...parsedQuery,
-					siteUrl: settings.site,
-					dimensions: [activeDimension],
-					rowLimit: parsedQuery.rowLimit ?? 1e3,
-					fields: "rows"
-				}));
+				const response = await apiFetch({
+					path: "/search-console/v1/query",
+					method: "POST",
+					data: {
+						...parsedQuery,
+						dimensions: [activeDimension],
+						rowLimit: parsedQuery.rowLimit ?? 1e3
+					}
+				});
 				if (isMounted) {
-					const mapped = (response.result.rows || []).map((row, idx) => {
+					const mapped = (response.rows || []).map((row, idx) => {
 						const rawKey = row.keys?.[0] || "";
 						const formattedValue = formatDimensionLabel(activeDimension, rawKey);
 						return {
@@ -218,7 +213,7 @@ function SearchAnalyticsTable({ token, nonce, settings, query }) {
 					}));
 				}
 			} catch (err) {
-				if (isMounted) setApiError(err?.result?.error?.message || "Error while retrieving the Search Analytics table.");
+				if (isMounted) setApiError(err?.message || "Error while retrieving the Search Analytics table.");
 			} finally {
 				if (isMounted) setIsLoading(false);
 			}
@@ -227,13 +222,7 @@ function SearchAnalyticsTable({ token, nonce, settings, query }) {
 		return () => {
 			isMounted = false;
 		};
-	}, [
-		isReady,
-		settings?.site,
-		queryKey,
-		activeDimension,
-		executeRequest
-	]);
+	}, [queryKey, activeDimension]);
 	const currentTabConfig = useMemo(() => DIMENSION_TABS.find((t) => t.name === activeDimension) || DIMENSION_TABS[0], [activeDimension]);
 	const fields = useMemo(() => [
 		{
@@ -284,18 +273,18 @@ function SearchAnalyticsTable({ token, nonce, settings, query }) {
 		view,
 		fields
 	]);
-	if (initError || apiError) return /* @__PURE__ */ jsx(Notice, {
-		status: "error",
-		isDismissible: false,
-		children: apiError || "Google API initialization error."
-	});
 	return /* @__PURE__ */ jsx("div", {
 		className: style_module_default.tableWrapper,
 		children: /* @__PURE__ */ jsx(TabPanel, {
 			tabs: DIMENSION_TABS,
 			onSelect: (tabName) => setActiveDimension(tabName),
 			children: () => {
-				if (!isReady || isLoading) return /* @__PURE__ */ jsx("div", {
+				if (apiError) return /* @__PURE__ */ jsx(Notice, {
+					status: "error",
+					isDismissible: false,
+					children: apiError
+				});
+				if (isLoading) return /* @__PURE__ */ jsx("div", {
 					className: style_module_default.tableLoading,
 					children: /* @__PURE__ */ jsx(Spinner, {})
 				});

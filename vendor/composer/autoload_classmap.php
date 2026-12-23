@@ -6,15 +6,13 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'Appsero\\Client' => $vendorDir . '/appsero/client/src/Client.php',
-    'Appsero\\Insights' => $vendorDir . '/appsero/client/src/Insights.php',
-    'Appsero\\License' => $vendorDir . '/appsero/client/src/License.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'Search_Console\\Admin' => $baseDir . '/includes/class-admin.php',
     'Search_Console\\Api' => $baseDir . '/includes/class-api.php',
     'Search_Console\\Dashboard_Widget' => $baseDir . '/includes/class-dashboard-widget.php',
     'Search_Console\\Encryption' => $baseDir . '/includes/class-encryption.php',
     'Search_Console\\Posts_Columns' => $baseDir . '/includes/class-posts-columns.php',
+    'Search_Console\\Query' => $baseDir . '/includes/class-query.php',
     'Search_Console\\Rest' => $baseDir . '/includes/class-rest.php',
     'Search_Console\\Settings' => $baseDir . '/includes/class-settings.php',
 );

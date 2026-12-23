@@ -6,10 +6,19 @@ import {
 	SearchAnalyticsQuery,
 } from '@search-console/dashboard';
 import { __ } from '@wordpress/i18n';
-import { Notice } from '@wordpress/ui';
+import { Notice, Spinner } from '@wordpress/ui';
 import { Link } from '@wordpress/route';
 
-export function SearchConsoleDashboard( { data, nonce } ) {
+export function SearchConsoleDashboard() {
+	const [ errorCode, setErrorCode ] = useState( '' );
+
+	const notConfigured = [
+		'gsc_no_site',
+		'gsc_no_token',
+		'google_token_revoked',
+		'missing_refresh_token',
+	].includes( errorCode );
+
 	const [ query, setQuery ] = useState< SearchAnalyticsQuery >( () => {
 		const end = new Date();
 		end.setDate( end.getDate() - 2 );
@@ -23,10 +32,12 @@ export function SearchConsoleDashboard( { data, nonce } ) {
 		};
 	} );
 
-	if ( ! data.token || ! data.site ) {
+	if ( notConfigured ) {
 		return (
 			<Notice.Root intent="warning">
-				<Notice.Title>Account non configurato</Notice.Title>
+				<Notice.Title>
+					{ __( 'Account not configured', 'search-console' ) }
+				</Notice.Title>
 				<Notice.Description>
 					{ __(
 						'Collega il tuo account Google e seleziona una proprietà nelle impostazioni per visualizzare i dati.',
@@ -44,28 +55,14 @@ export function SearchConsoleDashboard( { data, nonce } ) {
 
 	return (
 		<div className="wrap">
-			<SearchAnalyticsChart
-				token={ data.token }
-				nonce={ nonce }
-				settings={ {
-					site: data.site, // es. 'sc-domain:esempio.it' o 'https://esempio.it'
-				} }
-				query={ query }
-			/>
+			<SearchAnalyticsChart query={ query } onError={ setErrorCode } />
 
 			<SearchAnalyticsToolbar
 				query={ query }
 				onChangeQuery={ setQuery }
 			/>
 
-			<SearchAnalyticsTable
-				token={ data.token }
-				nonce={ nonce }
-				settings={ {
-					site: data.site, // es. 'sc-domain:esempio.it' o 'https://esempio.it'
-				} }
-				query={ query }
-			/>
+			<SearchAnalyticsTable query={ query } />
 		</div>
 	);
 }

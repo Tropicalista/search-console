@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from "@wordpress/element";
 import { __ } from "@wordpress/i18n";
 import { Notice, Spinner } from "@wordpress/components";
 import { Chart } from "react-google-charts";
-import { useGapiClient } from "@search-console/gapi";
-import { SEARCH_CONSOLE_DOCS } from "./types.mjs";
+import apiFetch from "@wordpress/api-fetch";
 import { METRICS, buildChartData, buildChartOptions, calculateSummary } from "./chart-config.mjs";
 import { jsx, jsxs } from "react/jsx-runtime";
 // node_modules/.pnpm/@wordpress+style-runtime@0.17.0/node_modules/@wordpress/style-runtime/src/index.ts
@@ -131,10 +130,9 @@ var style_module_default = {
 	"pageLink": "_2199b0268cc0f752__pageLink"
 };
 // packages/dashboard/src/chart.tsx
-function SearchAnalyticsChart({ token, nonce, settings, query }) {
-	console.log(token, settings);
+function SearchAnalyticsChart({ query, onError }) {
 	const [rows, setRows] = useState([]);
-	const [isLoading, setIsLoading] = useState(false);
+	const [isLoading, setIsLoading] = useState(true);
 	const [apiError, setApiError] = useState(null);
 	const [visibleMetrics, setVisibleMetrics] = useState({
 		clicks: true,
@@ -143,28 +141,27 @@ function SearchAnalyticsChart({ token, nonce, settings, query }) {
 		position: false
 	});
 	const queryKey = JSON.stringify(query);
-	const { isReady, error: initError, executeRequest } = useGapiClient({
-		token,
-		discoveryDocs: SEARCH_CONSOLE_DOCS,
-		nonce
-	});
 	useEffect(() => {
-		if (!isReady || !settings?.site) return;
 		let isMounted = true;
 		const parsedQuery = JSON.parse(queryKey);
 		async function fetchAnalytics() {
 			setIsLoading(true);
 			setApiError(null);
 			try {
-				const response = await executeRequest(() => gapi.client.webmasters.searchanalytics.query({
-					...parsedQuery,
-					siteUrl: settings.site,
-					dimensions: ["date"],
-					fields: "rows"
-				}));
-				if (isMounted) setRows(response.result.rows || []);
+				const response = await apiFetch({
+					path: "/search-console/v1/query",
+					method: "POST",
+					data: {
+						...parsedQuery,
+						dimensions: ["date"]
+					}
+				});
+				if (isMounted) setRows(response.rows || []);
 			} catch (err) {
-				if (isMounted) setApiError(err?.result?.error?.message || "Errore durante il recupero dei dati di Search Analytics.");
+				if (isMounted) {
+					onError?.(err?.code);
+					setApiError(err?.message || __("Error while retrieving Search Analytics data.", "search-console"));
+				}
 			} finally {
 				if (isMounted) setIsLoading(false);
 			}
@@ -173,12 +170,7 @@ function SearchAnalyticsChart({ token, nonce, settings, query }) {
 		return () => {
 			isMounted = false;
 		};
-	}, [
-		isReady,
-		settings?.site,
-		queryKey,
-		executeRequest
-	]);
+	}, [queryKey]);
 	const toggleMetric = (key) => {
 		const activeCount = Object.values(visibleMetrics).filter(Boolean).length;
 		if (visibleMetrics[key] && activeCount <= 1) return;
@@ -191,18 +183,13 @@ function SearchAnalyticsChart({ token, nonce, settings, query }) {
 	const summaryValues = useMemo(() => calculateSummary(rows), [rows]);
 	const chartData = useMemo(() => buildChartData(rows, activeMetrics), [rows, activeMetrics]);
 	const chartOptions = useMemo(() => buildChartOptions(activeMetrics), [activeMetrics]);
-	if (initError || apiError) return /* @__PURE__ */ jsx(Notice, {
+	if (apiError) return /* @__PURE__ */ jsx(Notice, {
 		status: "error",
 		isDismissible: false,
-		children: apiError || "Errore di inizializzazione Google API."
+		children: apiError
 	});
-	if (!token?.access_token || !settings?.site) return /* @__PURE__ */ jsx(Notice, {
-		status: "warning",
-		isDismissible: false,
-		children: __("Collega il tuo account Google e seleziona una proprietà nelleimpostazioni per visualizzare i dati.", "search-console")
-	});
-	if (!isReady || isLoading) return /* @__PURE__ */ jsx(Spinner, {});
-	if (rows.length === 0) return /* @__PURE__ */ jsx("p", { children: "Nessun dato disponibile per il periodo selezionato." });
+	if (isLoading) return /* @__PURE__ */ jsx(Spinner, {});
+	if (rows.length === 0) return /* @__PURE__ */ jsx("p", { children: __("No data available for the selected period.", "search-console") });
 	return /* @__PURE__ */ jsxs("div", {
 		className: style_module_default.chart,
 		children: [/* @__PURE__ */ jsx("div", {
