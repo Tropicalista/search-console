@@ -45,7 +45,7 @@ class Posts_Columns {
 	public function setup_post_types(): void {
 		$post_types = self::get_enabled_post_types();
 
-		if ( empty( $post_types ) || ! current_user_can( 'manage_options' ) ) {
+		if ( empty( $post_types ) || ! current_user_can( 'search_console' ) ) {
 			return;
 		}
 

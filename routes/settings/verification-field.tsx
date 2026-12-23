@@ -1,4 +1,4 @@
-import { useState, useCallback } from '@wordpress/element';
+import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
 	InputControl,
@@ -8,8 +8,7 @@ import {
 	Stack,
 } from '@wordpress/ui';
 import type { DataFormControlProps } from '@wordpress/dataviews';
-import { useGapiClient } from '../../packages/gapi/src/use-gapi';
-import type { GoogleTokenData } from '../../packages/gapi/src/gapiTokenManager';
+import apiFetch from '@wordpress/api-fetch';
 
 function toMetaTag( code: string ): string {
 	const clean = code.replace( /["'<>\s]/g, '' );
@@ -26,25 +25,6 @@ export function SiteVerificationField( {
 	const [ isFetching, setIsFetching ] = useState( false );
 	const [ fetchError, setFetchError ] = useState< string | null >( null );
 
-	const handleTokenRefreshed = useCallback(
-		( newToken: GoogleTokenData | false ) => {
-			onChange( { token: newToken } );
-		},
-		[ onChange ]
-	);
-
-	const {
-		isReady,
-		error: gapiError,
-		executeRequest,
-	} = useGapiClient( {
-		token: data?.token,
-		discoveryDocs: [
-			'https://www.googleapis.com/discovery/v1/apis/siteVerification/v1/rest',
-		],
-		onTokenRefreshed: handleTokenRefreshed,
-	} );
-
 	const handleFetchToken = async () => {
 		const selectedSite: string = data?.site || data?.site || '';
 		if ( ! selectedSite ) {
@@ -60,34 +40,33 @@ export function SiteVerificationField( {
 		setIsFetching( true );
 		setFetchError( null );
 
-		const isDomainProperty = selectedSite.startsWith( 'sc-domain:' );
-		const sitePayload = isDomainProperty
-			? {
-					identifier: selectedSite.replace( 'sc-domain:', '' ),
-					type: 'INET_DOMAIN',
-				}
-			: {
-					identifier: selectedSite,
-					type: 'SITE',
-				};
+		// Il meta tag non può verificare una proprietà di dominio.
+		if ( selectedSite.startsWith( 'sc-domain:' ) ) {
+			setFetchError(
+				__(
+					'Domain properties can only be verified via DNS.',
+					'search-console'
+				)
+			);
+			setIsFetching( false );
+			return;
+		}
 
 		try {
-			const response = await executeRequest( () =>
-				( gapi.client as any ).siteVerification.webResource.getToken( {
-					verificationMethod: 'META',
-					site: sitePayload,
-				} )
-			);
+			const response = await apiFetch< { token?: string } >( {
+				path: '/search-console/v1/verification-token',
+				method: 'POST',
+				data: { site: { identifier: selectedSite, type: 'SITE' } },
+			} );
 
-			const rawToken: string = response.result?.token ?? '';
+			const rawToken = response.token ?? '';
 			const match = rawToken.match( /content=["']([^"']+)["']/i );
 			const cleanCode = match ? match[ 1 ].trim() : rawToken.trim();
 
 			onChange( { meta: toMetaTag( cleanCode ) } );
 		} catch ( err: any ) {
 			setFetchError(
-				err?.result?.error?.message ||
-					err?.message ||
+				err?.message ||
 					__(
 						'Unable to retrieve the verification token.',
 						'search-console'
@@ -105,8 +84,6 @@ export function SiteVerificationField( {
 		} );
 	};
 
-	const canFetch = Boolean( data?.token?.access_token && isReady );
-
 	return (
 		<Stack direction="column" gap="sm">
 			<InputControl
@@ -115,9 +92,7 @@ export function SiteVerificationField( {
 					'Paste the code or the complete meta tag provided by Search Console, or retrieve it automatically.',
 					'search-console'
 				) }
-				value={
-					data?.meta?.match( /content="([^"]*)"/ )?.[ 1 ] ?? ''
-				}
+				value={ data?.meta?.match( /content="([^"]*)"/ )?.[ 1 ] ?? '' }
 				onValueChange={ handleValueChange }
 				placeholder="e.g. abc123XYZ..."
 				suffix={
@@ -128,7 +103,7 @@ export function SiteVerificationField( {
 								variant="minimal"
 								onClick={ handleFetchToken }
 								loading={ isFetching }
-								disabled={ ! canFetch || isFetching }
+								disabled={ isFetching }
 							>
 								{ __( 'Get from Google', 'search-console' ) }
 							</Button>
@@ -137,15 +112,9 @@ export function SiteVerificationField( {
 				}
 			/>
 
-			{ ( fetchError || gapiError ) && (
+			{ fetchError && (
 				<Notice.Root intent="error">
-					<Notice.Description>
-						{ fetchError ||
-							__(
-								'Error loading Google APIs.',
-								'search-console'
-							) }
-					</Notice.Description>
+					<Notice.Description>{ fetchError }</Notice.Description>
 				</Notice.Root>
 			) }
 		</Stack>

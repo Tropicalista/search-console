@@ -3,7 +3,7 @@ import { __ } from "@wordpress/i18n";
 import { SearchAnalyticsChart } from "@search-console/dashboard";
 import { jsx, jsxs } from "react/jsx-runtime";
 // packages/widget/src/widget.tsx
-function SearchAnalyticsWidget({ token, nonce, settings, dashboardUrl }) {
+function SearchAnalyticsWidget({ dashboardUrl }) {
 	const defaultQuery = useMemo(() => {
 		const end = /* @__PURE__ */ new Date();
 		end.setDate(end.getDate() - 2);
@@ -17,12 +17,7 @@ function SearchAnalyticsWidget({ token, nonce, settings, dashboardUrl }) {
 	}, []);
 	return /* @__PURE__ */ jsxs("div", {
 		className: "gsc-wp-dashboard-widget",
-		children: [/* @__PURE__ */ jsx(SearchAnalyticsChart, {
-			token,
-			nonce,
-			settings,
-			query: defaultQuery
-		}), /* @__PURE__ */ jsxs("div", {
+		children: [/* @__PURE__ */ jsx(SearchAnalyticsChart, { query: defaultQuery }), /* @__PURE__ */ jsxs("div", {
 			style: {
 				marginTop: "12px",
 				paddingTop: "10px",

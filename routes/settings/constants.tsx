@@ -7,12 +7,11 @@ import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 import { GoogleOAuth } from '@search-console/oauth';
 import apiFetch from '@wordpress/api-fetch';
-import { useGoogleRevocationNotice } from '../../packages/gapi/src/use-google-revocation-notice';
 import { SearchConsoleSiteField } from './site-select';
 import { SiteVerificationField } from './verification-field';
+import { RolesField } from './role-field';
 
 function GoogleOAuthField( { data, onChange }: DataFormControlProps< any > ) {
-	const { isRevoked, dismissNotice } = useGoogleRevocationNotice();
 	const handleGetToken = async ( code: string ) => {
 		try {
 			// 1. Invia il code al tuo endpoint REST di WordPress
@@ -39,9 +38,6 @@ function GoogleOAuthField( { data, onChange }: DataFormControlProps< any > ) {
 			await apiFetch( {
 				path: '/search-console/v1/revoke', // <-- Sostituisci con la tua rotta REST di revoca (se presente)
 				method: 'POST',
-				data: {
-					token: data?.token,
-				},
 			} );
 		} catch ( error ) {
 			console.error( 'Error while revoking the token:', error );
@@ -61,20 +57,6 @@ function GoogleOAuthField( { data, onChange }: DataFormControlProps< any > ) {
 				getToken={ handleGetToken }
 				revokeToken={ handleRevokeToken }
 			/>
-			{ isRevoked && (
-				<Notice.Root intent="warning">
-					<Notice.Title>
-						{ __( 'Google connection expired', 'search-console' ) }
-					</Notice.Title>
-					<Notice.Description>
-						{ __(
-							'The Google connection has expired or has been revoked. Reconnect your account to continue viewing data.',
-							'search-console'
-						) }
-					</Notice.Description>
-					<Notice.CloseIconButton onClick={ dismissNotice } />
-				</Notice.Root>
-			) }
 		</>
 	);
 }
@@ -225,6 +207,11 @@ const fields: Field< any >[] = [
 		id: 'site',
 		label: __( 'Search Console Property', 'search-console' ),
 		Edit: SearchConsoleSiteField,
+	},
+	{
+		id: 'roles',
+		label: __( 'Roles that can view the data', 'search-console' ),
+		Edit: RolesField,
 	},
 	{
 		id: 'siteVerification',

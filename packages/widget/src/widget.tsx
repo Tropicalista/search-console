@@ -1,24 +1,12 @@
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import {
-	SearchAnalyticsChart,
-	type SearchConsoleSettings,
-} from '@search-console/dashboard';
-import { GoogleTokenData } from '@search-console/gapi';
-
-interface DashboardWidgetProps {
-	token: GoogleTokenData | null;
-	nonce?: string;
-	settings: SearchConsoleSettings;
-	dashboardUrl: string; // Link alla pagina completa del plugin
-}
+import { SearchAnalyticsChart } from '@search-console/dashboard';
 
 export function SearchAnalyticsWidget( {
-	token,
-	nonce,
-	settings,
 	dashboardUrl,
-}: DashboardWidgetProps ) {
+}: {
+	dashboardUrl: string;
+} ) {
 	const defaultQuery = useMemo( () => {
 		const end = new Date();
 		end.setDate( end.getDate() - 2 );
@@ -34,12 +22,7 @@ export function SearchAnalyticsWidget( {
 
 	return (
 		<div className="gsc-wp-dashboard-widget">
-			<SearchAnalyticsChart
-				token={ token }
-				nonce={ nonce }
-				settings={ settings }
-				query={ defaultQuery }
-			/>
+			<SearchAnalyticsChart query={ defaultQuery } />
 
 			<div
 				style={ {

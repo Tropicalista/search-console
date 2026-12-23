@@ -12,7 +12,7 @@ export const route = {
 			kind: 'root',
 			name: 'site',
 		} );
-		console.log( canManage );
+
 		if ( ! canManage ) {
 			throw redirect( { to: '/dashboard' } );
 		}

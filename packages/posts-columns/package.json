@@ -7,7 +7,6 @@
     "main": "build/index.cjs",
     "types": "src/index.tsx",
     "dependencies": {
-        "@search-console/gapi": "workspace:*",
         "@wordpress/element": "*"
     }
 }

@@ -2,9 +2,8 @@ import { __ } from "@wordpress/i18n";
 import { escapeHTML } from "@wordpress/escape-html";
 import { useEffect } from "@wordpress/element";
 import { dateI18n } from "@wordpress/date";
-import { useGapiClient } from "@search-console/gapi";
+import apiFetch from "@wordpress/api-fetch";
 // packages/posts-columns/src/posts-columns.tsx
-const SEARCH_CONSOLE_DOCS = ["https://www.googleapis.com/discovery/v1/apis/searchconsole/v1/rest"];
 const MAX_REGEX_LENGTH = 4096;
 const PREFIX = "(?i)^https?://(?:";
 const SUFFIX = ")/?$";
@@ -46,31 +45,27 @@ function formatDelta(diff, decimals, suffix = "", lowerIsBetter = false) {
 	return ` <span style="color:${(lowerIsBetter ? rounded < 0 : rounded > 0) ? "#008a20" : "#d63638"};">(${rounded > 0 ? "+" : ""}${formatNumber(rounded, decimals)}${suffix})</span>`;
 }
 function PostsColumns() {
-	const { isReady, executeRequest } = useGapiClient({
-		token: gscPostsData.token,
-		discoveryDocs: SEARCH_CONSOLE_DOCS,
-		nonce: gscPostsData.nonce
-	});
 	useEffect(() => {
-		if (!isReady || !gscPostsData.site) return;
 		const cells = document.querySelectorAll(".gsc-post-cell[data-url]");
 		if (cells.length === 0) return;
 		async function fetchMetrics(regexes, startDate, endDate) {
-			const responses = await Promise.all(regexes.map((expression) => executeRequest(() => gapi.client.webmasters.searchanalytics.query({
-				siteUrl: gscPostsData.site,
-				startDate,
-				endDate,
-				dimensions: ["page"],
-				dimensionFilterGroups: [{ filters: [{
-					dimension: "page",
-					operator: "includingRegex",
-					expression
-				}] }],
-				rowLimit: 5e3,
-				fields: "rows"
-			}))));
+			const responses = await Promise.all(regexes.map((expression) => apiFetch({
+				path: "/search-console/v1/query",
+				method: "POST",
+				data: {
+					startDate,
+					endDate,
+					dimensions: ["page"],
+					dimensionFilterGroups: [{ filters: [{
+						dimension: "page",
+						operator: "includingRegex",
+						expression
+					}] }],
+					rowLimit: 5e3
+				}
+			})));
 			const metrics = /* @__PURE__ */ new Map();
-			responses.flatMap((response) => response.result.rows || []).forEach((row) => {
+			responses.flatMap((response) => response.rows).forEach((row) => {
 				const key = normalizeUrl(row.keys?.[0] || "");
 				if (key && !metrics.has(key)) metrics.set(key, row);
 			});
@@ -118,7 +113,7 @@ function PostsColumns() {
 			}
 		}
 		fetchAndPopulate();
-	}, [isReady, executeRequest]);
+	}, []);
 	return null;
 }
 export { PostsColumns };

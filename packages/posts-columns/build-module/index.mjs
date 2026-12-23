@@ -19,7 +19,7 @@ function PostsColumnsGate() {
 	return shouldLoad ? /* @__PURE__ */ jsx(PostsColumns, {}) : null;
 }
 function initPostsColumns() {
-	if (typeof gscPostsData === "undefined" || !gscPostsData.token) return;
+	if (!document.querySelector(".gsc-post-cell[data-url]")) return;
 	const mountNode = document.createElement("div");
 	document.body.appendChild(mountNode);
 	createRoot(mountNode).render(/* @__PURE__ */ jsx(PostsColumnsGate, {}));

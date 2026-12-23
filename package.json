@@ -26,7 +26,6 @@
 		"@pdf-embed/admin-ui": "github:Tropicalista/pdf-embed#path:packages/admin-ui",
 		"@react-oauth/google": "^0.6.1",
 		"@search-console/dashboard": "workspace:*",
-		"@search-console/gapi": "workspace:*",
 		"@search-console/oauth": "workspace:*",
 		"@search-console/widget": "workspace:*",
 		"@wordpress/admin-ui": "^3.4.1",
@@ -44,8 +43,6 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@types/gapi": "^0.0.47",
-		"@types/gapi.client": "^1.0.8",
 		"@types/react": "^19.3.4",
 		"@wordpress/build": "^0.29.0",
 		"@wordpress/eslint-plugin": "^28.2.0",

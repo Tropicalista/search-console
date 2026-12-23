@@ -57,7 +57,7 @@ class Admin {
 		add_menu_page(
 			__( 'Search Console', 'search-console' ),
 			__( 'Search Console', 'search-console' ),
-			'manage_options',
+			'search_console',
 			self::PAGE_SLUG,
 			$render_callback,
 			'dashicons-chart-area',
@@ -68,7 +68,7 @@ class Admin {
 			self::PAGE_SLUG,
 			__( 'Dashboard', 'search-console' ),
 			__( 'Dashboard', 'search-console' ),
-			'manage_options',
+			'search_console',
 			self::PAGE_SLUG,
 			$render_callback
 		);
@@ -94,66 +94,18 @@ class Admin {
 		}
 
 		$option = get_option( 'search_console', array() );
-		if ( empty( $option['token'] ) || empty( $option['site'] ) || ! current_user_can( 'manage_options' ) ) {
+		if ( empty( $option['token'] ) || empty( $option['site'] ) || ! current_user_can( 'search_console' ) ) {
 			return;
 		}
-		unset( $option['token']['refresh_token'] );
-
-		$nonce = wp_create_nonce( 'wp_rest' );
 
 		if ( 'index.php' === $hook ) {
-			$this->enqueue_dashboard_widget( $option, $nonce );
-		}
-
-		if ( 'edit.php' === $hook ) {
-			$this->enqueue_posts_columns( $option, $nonce );
-		}
-	}
-
-	/**
-	 * Enqueue assets for the WordPress dashboard widget.
-	 *
-	 * @param array  $option Plugin settings.
-	 * @param string $nonce  REST API nonce.
-	 * @return void
-	 */
-	private function enqueue_dashboard_widget( array $option, string $nonce ): void {
-		wp_enqueue_script( 'search-console-widget' );
-
-		wp_localize_script(
-			'search-console-widget',
-			'gscWidgetData',
-			array(
-				'token'        => $option['token'],
-				'nonce'        => $nonce,
-				'settings'     => array( 'site' => $option['site'] ),
-				'dashboardUrl' => self::get_page_url(),
-			)
-		);
-	}
-
-	/**
-	 * Enqueue assets for the post and page list columns.
-	 *
-	 * @param array  $option Plugin settings.
-	 * @param string $nonce  REST API nonce.
-	 * @return void
-	 */
-	private function enqueue_posts_columns( array $option, string $nonce ): void {
-		$screen = get_current_screen();
-		if ( ! $screen || ! in_array( $screen->post_type, Posts_Columns::get_enabled_post_types(), true ) ) {
+			wp_enqueue_script( 'search-console-widget' );
 			return;
 		}
 
-		wp_enqueue_script( 'search-console-posts-columns' );
-		wp_localize_script(
-			'search-console-posts-columns',
-			'gscPostsData',
-			array(
-				'token' => $option['token'],
-				'nonce' => $nonce,
-				'site'  => $option['site'],
-			)
-		);
+		$screen = get_current_screen();
+		if ( $screen && in_array( $screen->post_type, Posts_Columns::get_enabled_post_types(), true ) ) {
+			wp_enqueue_script( 'search-console-posts-columns' );
+		}
 	}
 }

@@ -1,9 +1,8 @@
-import { useEffect, useState, useCallback } from '@wordpress/element';
+import apiFetch from '@wordpress/api-fetch';
+import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { SelectControl, Spinner, Notice } from '@wordpress/components';
 import type { DataFormControlProps } from '@wordpress/dataviews';
-import { useGapiClient } from '../../packages/gapi/src/use-gapi';
-import type { GoogleTokenData } from '../../packages/gapi/src/gapiTokenManager';
 
 interface SiteEntry {
 	siteUrl: string;
@@ -15,80 +14,46 @@ export function SearchConsoleSiteField( {
 	field,
 	onChange,
 }: DataFormControlProps< any > ) {
-	const [ sites, setSites ] = useState< SiteEntry[] >( [] );
-	// Inizia a true se abbiamo già un token: evita il frame vuoto tra isReady=true e fetchSites()
-	const [ isLoading, setIsLoading ] = useState( () =>
-		Boolean( data?.token?.access_token )
-	);
-	const [ apiError, setApiError ] = useState< string | null >( null );
+	const isConnected = Boolean( data?.token?.access_token );
+	const [ sites, setSites ] = useState< SiteEntry[] | null >( null );
+	const [ error, setError ] = useState( '' );
 
-	// 1. Stabilizza la callback per evitare ri-esecuzioni inutili in useGapiClient
-	const handleTokenRefreshed = useCallback(
-		( newToken: GoogleTokenData | false ) => {
-			onChange( { token: newToken } );
-		},
-		[ onChange ]
-	);
-
-	// 2. Inizializza gapi con il Discovery Doc di Search Console
-	const {
-		isReady,
-		error: gapiError,
-		executeRequest,
-	} = useGapiClient( {
-		token: data?.token,
-		discoveryDocs: [
-			'https://searchconsole.googleapis.com/$discovery/rest',
-		],
-		onTokenRefreshed: handleTokenRefreshed,
-	} );
-
-	// 3. Esegui la chiamata API appena gapi è pronto
 	useEffect( () => {
-		if ( ! isReady ) {
+		setSites( null );
+		setError( '' );
+
+		if ( ! isConnected ) {
 			return;
 		}
 
 		let isMounted = true;
-		setIsLoading( true );
-		setApiError( null );
 
-		async function fetchSites() {
-			try {
-				const response = await executeRequest( () =>
-					( gapi.client as any ).webmasters.sites.list()
-				);
-
+		apiFetch< { siteEntry?: SiteEntry[] } >( {
+			path: '/search-console/v1/sites',
+		} )
+			.then( ( response ) => {
 				if ( isMounted ) {
-					setSites( response.result?.siteEntry || [] );
+					setSites( response.siteEntry || [] );
 				}
-			} catch ( err: any ) {
+			} )
+			.catch( ( err ) => {
 				if ( isMounted ) {
-					setApiError(
-						err?.result?.error?.message ||
-							err?.message ||
+					setError(
+						err?.message ||
 							__(
 								'Error retrieving sites from Search Console.',
 								'search-console'
 							)
 					);
 				}
-			} finally {
-				if ( isMounted ) {
-					setIsLoading( false );
-				}
-			}
-		}
-
-		fetchSites();
+			} );
 
 		return () => {
 			isMounted = false;
 		};
-	}, [ isReady, executeRequest ] );
+	}, [ isConnected ] );
 
-	// 4. Render condizionale senza stati intermedi vuoti
-	if ( ! data?.token?.access_token ) {
+	if ( ! isConnected ) {
 		return (
 			<p className="description">
 				{ __(
@@ -99,19 +64,15 @@ export function SearchConsoleSiteField( {
 		);
 	}
 
-	if ( gapiError || apiError ) {
+	if ( error ) {
 		return (
 			<Notice status="error" isDismissible={ false }>
-				{ apiError ||
-					__(
-						'Unable to load the Google API library.',
-						'search-console'
-					) }
+				{ error }
 			</Notice>
 		);
 	}
 
-	if ( ! isReady || isLoading ) {
+	if ( ! sites ) {
 		return <Spinner />;
 	}
 

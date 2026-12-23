@@ -4,6 +4,8 @@ import {
 } from '@pdf-embed/admin-ui';
 import { Page } from '@wordpress/admin-ui';
 import { useParams, Link, useNavigate } from '@wordpress/route';
+import { useSelect } from '@wordpress/data';
+import { store as coreStore } from '@wordpress/core-data';
 import { __ } from '@wordpress/i18n';
 import { useEffect } from '@wordpress/element';
 import { SearchConsoleDashboard } from './dashboard';
@@ -17,6 +19,15 @@ function Stage() {
 	const { tab = 'dashboard' } = useParams( { strict: false } ) as {
 		tab?: string;
 	};
+
+	const canManage = useSelect(
+		( select ) =>
+			select( coreStore ).canUser( 'update', {
+				kind: 'root',
+				name: 'site',
+			} ),
+		[]
+	);
 
 	useEffect( () => {
 		const submenu = document.querySelector(
@@ -101,10 +112,17 @@ function Stage() {
 							label: __( 'Dashboard', 'search-console' ),
 							href: '/dashboard',
 						},
-						{
-							label: __( 'Settings', 'search-console' ),
-							href: '/settings',
-						},
+						...( canManage
+							? [
+									{
+										label: __(
+											'Settings',
+											'search-console'
+										),
+										href: '/settings',
+									},
+								]
+							: [] ),
 					],
 				} }
 				actions={ <SettingsHeaderActionsSlot /> }

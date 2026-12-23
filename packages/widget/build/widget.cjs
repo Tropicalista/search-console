@@ -8,7 +8,7 @@ let _wordpress_i18n = require("@wordpress/i18n");
 let _search_console_dashboard = require("@search-console/dashboard");
 let react_jsx_runtime = require("react/jsx-runtime");
 // packages/widget/src/widget.tsx
-function SearchAnalyticsWidget({ token, nonce, settings, dashboardUrl }) {
+function SearchAnalyticsWidget({ dashboardUrl }) {
 	const defaultQuery = (0, _wordpress_element.useMemo)(() => {
 		const end = /* @__PURE__ */ new Date();
 		end.setDate(end.getDate() - 2);
@@ -22,12 +22,7 @@ function SearchAnalyticsWidget({ token, nonce, settings, dashboardUrl }) {
 	}, []);
 	return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 		className: "gsc-wp-dashboard-widget",
-		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_search_console_dashboard.SearchAnalyticsChart, {
-			token,
-			nonce,
-			settings,
-			query: defaultQuery
-		}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_search_console_dashboard.SearchAnalyticsChart, { query: defaultQuery }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 			style: {
 				marginTop: "12px",
 				paddingTop: "10px",

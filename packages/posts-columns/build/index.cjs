@@ -24,7 +24,7 @@ function PostsColumnsGate() {
 	return shouldLoad ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(__posts_columns_tsx.PostsColumns, {}) : null;
 }
 function initPostsColumns() {
-	if (typeof gscPostsData === "undefined" || !gscPostsData.token) return;
+	if (!document.querySelector(".gsc-post-cell[data-url]")) return;
 	const mountNode = document.createElement("div");
 	document.body.appendChild(mountNode);
 	(0, _wordpress_element.createRoot)(mountNode).render(/* @__PURE__ */ (0, react_jsx_runtime.jsx)(PostsColumnsGate, {}));

@@ -1,9 +1,3 @@
-import { GoogleTokenData } from '@search-console/gapi';
-
-export interface SearchConsoleSettings {
-	site: string;
-}
-
 export type SearchType =
 	| 'web'
 	| 'image'
@@ -13,18 +7,31 @@ export type SearchType =
 	| 'googleNews'
 	| 'webMultimodal';
 
+export interface SearchAnalyticsFilter {
+	dimension: string;
+	operator: string;
+	expression: string;
+}
+
 export interface SearchAnalyticsQuery {
 	startDate: string;
 	endDate: string;
 	rowLimit?: number;
 	type?: SearchType;
-	dimensionFilterGroups?: gapi.client.webmasters.ApiDimensionFilterGroup[];
+	dimensionFilterGroups?: {
+		groupType?: 'and';
+		filters: SearchAnalyticsFilter[];
+	}[];
+}
+
+export interface SearchAnalyticsRow {
+	keys?: string[];
+	clicks?: number;
+	impressions?: number;
+	ctr?: number;
+	position?: number;
 }
 
 export interface SearchAnalyticsProps {
 	query: SearchAnalyticsQuery;
 }
-
-export const SEARCH_CONSOLE_DOCS = [
-	'https://www.googleapis.com/discovery/v1/apis/searchconsole/v1/rest',
-];

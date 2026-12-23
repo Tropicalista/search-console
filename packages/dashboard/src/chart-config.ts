@@ -1,4 +1,3 @@
-// chartConfig.ts
 import type { SearchAnalyticsRow } from './types';
 
 export type MetricKey = 'clicks' | 'impressions' | 'ctr' | 'position';

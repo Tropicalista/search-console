@@ -28,7 +28,7 @@ function PostsColumnsGate() {
 }
 
 function initPostsColumns() {
-	if ( typeof gscPostsData === 'undefined' || ! gscPostsData.token ) {
+	if ( ! document.querySelector( '.gsc-post-cell[data-url]' ) ) {
 		return;
 	}
 	const mountNode = document.createElement( 'div' );

@@ -2,11 +2,8 @@ import { __ } from '@wordpress/i18n';
 import { escapeHTML } from '@wordpress/escape-html';
 import { useEffect } from '@wordpress/element';
 import { dateI18n } from '@wordpress/date'; // [NUOVO]
-import { useGapiClient } from '@search-console/gapi';
-
-const SEARCH_CONSOLE_DOCS = [
-	'https://www.googleapis.com/discovery/v1/apis/searchconsole/v1/rest',
-];
+import apiFetch from '@wordpress/api-fetch';
+import type { SearchAnalyticsRow } from '../../dashboard/src/types';
 
 // >>> [NUOVO] costanti per la regex
 const MAX_REGEX_LENGTH = 4096;
@@ -82,17 +79,7 @@ function formatDelta(
 }
 
 function PostsColumns() {
-	const { isReady, executeRequest } = useGapiClient( {
-		token: gscPostsData.token,
-		discoveryDocs: SEARCH_CONSOLE_DOCS,
-		nonce: gscPostsData.nonce,
-	} );
-
 	useEffect( () => {
-		if ( ! isReady || ! gscPostsData.site ) {
-			return;
-		}
-
 		const cells = document.querySelectorAll< HTMLElement >(
 			'.gsc-post-cell[data-url]'
 		);
@@ -100,7 +87,6 @@ function PostsColumns() {
 			return;
 		}
 
-		// >>> [NUOVO] scarica le metriche di un periodo
 		async function fetchMetrics(
 			regexes: string[],
 			startDate: string,
@@ -108,9 +94,10 @@ function PostsColumns() {
 		) {
 			const responses = await Promise.all(
 				regexes.map( ( expression ) =>
-					executeRequest( () =>
-						gapi.client.webmasters.searchanalytics.query( {
-							siteUrl: gscPostsData.site,
+					apiFetch< { rows: SearchAnalyticsRow[] } >( {
+						path: '/search-console/v1/query',
+						method: 'POST',
+						data: {
 							startDate,
 							endDate,
 							dimensions: [ 'page' ],
@@ -126,19 +113,15 @@ function PostsColumns() {
 								},
 							],
 							rowLimit: 5000,
-							fields: 'rows',
-						} )
-					)
+						},
+					} )
 				)
 			);
 
-			const metrics = new Map<
-				string,
-				gapi.client.webmasters.ApiDataRow
-			>();
+			const metrics = new Map< string, SearchAnalyticsRow >();
 
 			responses
-				.flatMap( ( response ) => response.result.rows || [] )
+				.flatMap( ( response ) => response.rows )
 				.forEach( ( row ) => {
 					const key = normalizeUrl( row.keys?.[ 0 ] || '' );
 					// Righe ordinate per clic: tiene la prima variante.
@@ -240,7 +223,7 @@ function PostsColumns() {
 		}
 
 		fetchAndPopulate();
-	}, [ isReady, executeRequest ] );
+	}, [] );
 
 	return null;
 }

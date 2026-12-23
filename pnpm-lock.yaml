@@ -20,9 +20,6 @@ importers:
       '@search-console/dashboard':
         specifier: workspace:*
         version: link:packages/dashboard
-      '@search-console/gapi':
-        specifier: workspace:*
-        version: link:packages/gapi
       '@search-console/oauth':
         specifier: workspace:*
         version: link:packages/oauth
@@ -69,12 +66,6 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@9.39.5(supports-color@8.1.1))
-      '@types/gapi':
-        specifier: ^0.0.47
-        version: 0.0.47
-      '@types/gapi.client':
-        specifier: ^1.0.8
-        version: 1.0.8
       '@types/react':
         specifier: ^19.3.4
         version: 19.3.4
@@ -102,9 +93,6 @@ importers:
 
   packages/posts-columns:
     dependencies:
-      '@search-console/gapi':
-        specifier: workspace:*
-        version: link:../gapi
       '@wordpress/element':
         specifier: '*'
         version: 10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
@@ -114,9 +102,6 @@ importers:
       '@search-console/dashboard':
         specifier: workspace:*
         version: link:../dashboard
-      '@search-console/gapi':
-        specifier: workspace:*
-        version: link:../gapi
       '@wordpress/element':
         specifier: '*'
         version: 10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
@@ -1747,12 +1732,6 @@ packages:
 
   '@types/express@5.0.6':
     resolution: {integrity: sha512-sKYVuV7Sv9fbPIt/442koC7+IIwK5olP1KWeD88e/idgoJqDm3JV/YUiPwkoKK92ylff2MGxSz1CSjsXelx0YA==}
-
-  '@types/gapi.client@1.0.8':
-    resolution: {integrity: sha512-qJQUmmumbYym3Amax0S8CVzuSngcXsC1fJdwRS2zeW5lM63zXkw4wJFP+bG0jzgi0R6EsJKoHnGNVTDbOyG1ng==}
-
-  '@types/gapi@0.0.47':
-    resolution: {integrity: sha512-/ZsLuq6BffMgbKMtZyDZ8vwQvTyKhKQ1G2K6VyWCgtHHhfSSXbk4+4JwImZiTjWNXfI2q1ZStAwFFHSkNoTkHA==}
 
   '@types/highlight-words-core@1.2.3':
     resolution: {integrity: sha512-PWNU/NR0CaYEsK38mcCTyDzeS2TlEGK9kRhRMz1i86jVAe836ZlA3gl6QYpu+CG6IpfNKTgWpEnJuRededvC0g==}
@@ -8296,10 +8275,6 @@ snapshots:
       '@types/body-parser': 2.2.0
       '@types/express-serve-static-core': 5.1.5
       '@types/serve-static': 2.2.0
-
-  '@types/gapi.client@1.0.8': {}
-
-  '@types/gapi@0.0.47': {}
 
   '@types/highlight-words-core@1.2.3': {}
 

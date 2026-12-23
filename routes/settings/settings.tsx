@@ -30,7 +30,13 @@ const form: Form = {
 				isCollapsible: false,
 				headingLevel: 1,
 			},
-			children: [ 'site', 'siteVerification', 'meta', 'postTypes' ],
+			children: [
+				'site',
+				'siteVerification',
+				'meta',
+				'postTypes',
+				'roles',
+			],
 		},
 		{
 			id: 'google_credentials',

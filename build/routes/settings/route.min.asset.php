@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('wp-core-data', 'wp-data'), 'module_dependencies' => array(array('id' => '@wordpress/route', 'import' => 'static')), 'version' => 'd958d2b3da875c61e01b');
+<?php return array('dependencies' => array('wp-core-data', 'wp-data'), 'module_dependencies' => array(array('id' => '@wordpress/route', 'import' => 'static')), 'version' => '21e45b60081482e998e8');
