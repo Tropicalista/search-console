@@ -51,6 +51,18 @@ const ALPHA3_TO_ALPHA2 = {
 	vat: "VA"
 };
 const regionNames = new Intl.DisplayNames(["it"], { type: "region" });
+const COUNTRY_OPTIONS = Object.keys(ALPHA3_TO_ALPHA2).map((code) => ({
+	value: code,
+	label: regionNames.of(ALPHA3_TO_ALPHA2[code]) || code.toUpperCase()
+})).sort((a, b) => a.label.localeCompare(b.label, "it"));
+const DEVICE_OPTIONS = [
+	"DESKTOP",
+	"MOBILE",
+	"TABLET"
+].map((value) => ({
+	value,
+	label: formatDimensionLabel("device", value)
+}));
 function formatDimensionLabel(dimension, rawValue) {
 	if (!rawValue) return "(non impostato)";
 	if (dimension === "country") {
@@ -65,6 +77,6 @@ function formatDimensionLabel(dimension, rawValue) {
 	}[rawValue.toUpperCase()] || rawValue;
 	return rawValue;
 }
-export { formatDimensionLabel };
+export { COUNTRY_OPTIONS, DEVICE_OPTIONS, formatDimensionLabel };
 
 //# sourceMappingURL=utils.mjs.map

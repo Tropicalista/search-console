@@ -1,12 +1,14 @@
 import { useState } from '@wordpress/element';
 import {
 	Button,
+	ComboboxControl,
 	Popover,
 	SelectControl,
 	TextControl,
 } from '@wordpress/components';
 import { RangeCalendar } from '@wordpress/ui';
 import { SearchAnalyticsQuery, SearchType } from './types';
+import { COUNTRY_OPTIONS, DEVICE_OPTIONS, formatDimensionLabel } from './utils';
 import styles from './style.module.css';
 
 interface ToolbarProps {
@@ -33,6 +35,24 @@ function getPastDate( daysAgo: number ): string {
 	d.setDate( d.getDate() - daysAgo );
 	return formatLocalDate( d );
 }
+
+// Country e device hanno valori fissi: ha senso solo "uguale" o "diverso".
+const hasFixedValues = ( dimension: string ) =>
+	dimension === 'country' || dimension === 'device';
+
+const TEXT_OPERATORS = [
+	{ label: 'Contains', value: 'contains' },
+	{ label: 'Does not contain', value: 'notContains' },
+	{ label: 'Exactly matches', value: 'equals' },
+	{ label: 'Does not equal', value: 'notEquals' },
+	{ label: 'Matching regex', value: 'includingRegex' },
+	{ label: 'Not matching regex', value: 'excludingRegex' },
+];
+
+const FIXED_OPERATORS = [
+	{ label: 'Is', value: 'equals' },
+	{ label: 'Is not', value: 'notEquals' },
+];
 
 export function SearchAnalyticsToolbar( {
 	query,
@@ -69,6 +89,13 @@ export function SearchAnalyticsToolbar( {
 		} );
 	};
 
+	// Cambiando dimensione, operatore e valore precedenti non valgono più.
+	const changeFilterDim = ( dimension: string ) => {
+		setFilterDim( dimension );
+		setFilterOp( hasFixedValues( dimension ) ? 'equals' : 'contains' );
+		setFilterExpr( dimension === 'device' ? 'DESKTOP' : '' );
+	};
+
 	// 2. Add a new filter to dimensionFilterGroups
 	const handleAddFilter = () => {
 		if ( ! filterExpr.trim() ) {
@@ -77,8 +104,16 @@ export function SearchAnalyticsToolbar( {
 
 		const existingFilters =
 			query.dimensionFilterGroups?.[ 0 ]?.filters || [];
+		// Due "Is" sulla stessa dimensione in AND non darebbero risultati.
 		const updatedFilters = [
-			...existingFilters,
+			...existingFilters.filter(
+				( f ) =>
+					! (
+						hasFixedValues( filterDim ) &&
+						filterOp === 'equals' &&
+						f.dimension === filterDim
+					)
+			),
 			{
 				dimension: filterDim,
 				operator: filterOp,
@@ -96,7 +131,7 @@ export function SearchAnalyticsToolbar( {
 			],
 		} );
 
-		setFilterExpr( '' );
+		changeFilterDim( 'query' );
 		setIsFilterPopoverOpen( false );
 	};
 
@@ -158,46 +193,52 @@ export function SearchAnalyticsToolbar( {
 									{ label: 'Query', value: 'query' },
 									{ label: 'Page', value: 'page' },
 									{
-										label: 'Country (e.g. usa)',
+										label: 'Country',
 										value: 'country',
 									},
 									{
-										label: 'Device (DESKTOP/MOBILE)',
+										label: 'Device',
 										value: 'device',
 									},
 								] }
-								onChange={ setFilterDim }
+								onChange={ changeFilterDim }
 							/>
 							<SelectControl
 								label="Condition"
 								value={ filterOp }
-								options={ [
-									{ label: 'Contains', value: 'contains' },
-									{
-										label: 'Does not contain',
-										value: 'notContains',
-									},
-									{
-										label: 'Exactly matches',
-										value: 'equals',
-									},
-									{
-										label: 'Does not equal',
-										value: 'notEquals',
-									},
-									{
-										label: 'Matching regex',
-										value: 'includingRegex',
-									},
-								] }
+								options={
+									hasFixedValues( filterDim )
+										? FIXED_OPERATORS
+										: TEXT_OPERATORS
+								}
 								onChange={ setFilterOp }
 							/>
-							<TextControl
-								label="Value"
-								value={ filterExpr }
-								onChange={ setFilterExpr }
-								placeholder="E.g. wordpress, /blog/, usa..."
-							/>
+							{ filterDim === 'country' && (
+								<ComboboxControl
+									label="Country"
+									value={ filterExpr }
+									options={ COUNTRY_OPTIONS }
+									onChange={ ( val ) =>
+										setFilterExpr( val ?? '' )
+									}
+								/>
+							) }
+							{ filterDim === 'device' && (
+								<SelectControl
+									label="Device"
+									value={ filterExpr }
+									options={ DEVICE_OPTIONS }
+									onChange={ setFilterExpr }
+								/>
+							) }
+							{ ! hasFixedValues( filterDim ) && (
+								<TextControl
+									label="Value"
+									value={ filterExpr }
+									onChange={ setFilterExpr }
+									placeholder="E.g. wordpress, /blog/..."
+								/>
+							) }
 							<div className={ styles.filterPopoverActions }>
 								<Button
 									variant="tertiary"
@@ -226,7 +267,13 @@ export function SearchAnalyticsToolbar( {
 				>
 					<span>
 						{ filter.dimension }: { filter.operator } &ldquo;
-						{ filter.expression }&rdquo;
+						{ hasFixedValues( filter.dimension )
+							? formatDimensionLabel(
+									filter.dimension as 'country' | 'device',
+									filter.expression
+								)
+							: filter.expression }
+						&rdquo;
 					</span>
 					<button
 						type="button"

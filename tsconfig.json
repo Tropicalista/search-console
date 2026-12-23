@@ -28,7 +28,6 @@
     },
     "include": [
         "global.d.ts",
-        "css-modules.d.ts",
         "routes/**/*",
         "packages/*/src/**/*"
     ],

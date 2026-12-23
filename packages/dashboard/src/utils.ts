@@ -53,6 +53,20 @@ const ALPHA3_TO_ALPHA2: Record< string, string > = {
 
 const regionNames = new Intl.DisplayNames( [ 'it' ], { type: 'region' } );
 
+export const COUNTRY_OPTIONS = Object.keys( ALPHA3_TO_ALPHA2 )
+	.map( ( code ) => ( {
+		value: code,
+		label: regionNames.of( ALPHA3_TO_ALPHA2[ code ] ) || code.toUpperCase(),
+	} ) )
+	.sort( ( a, b ) => a.label.localeCompare( b.label, 'it' ) );
+
+export const DEVICE_OPTIONS = [ 'DESKTOP', 'MOBILE', 'TABLET' ].map(
+	( value ) => ( {
+		value,
+		label: formatDimensionLabel( 'device', value ),
+	} )
+);
+
 export function formatDimensionLabel(
 	dimension: 'query' | 'page' | 'country' | 'device',
 	rawValue: string
