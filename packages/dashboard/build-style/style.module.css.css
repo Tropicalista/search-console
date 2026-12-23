@@ -1,0 +1,134 @@
+/* Toolbar e filtri */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background-color: #fff;
+    border: 1px solid #dcdcde;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.popoverWrapper {
+    position: relative;
+}
+
+.dateWrapper {
+    position: relative;
+    margin-left: auto;
+}
+
+.datePopoverContent {
+    padding: 16px;
+    min-width: 300px;
+}
+
+.presetButtons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.filterPopoverContent {
+    padding: 16px;
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.filterPopoverActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.filterChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background-color: #e8f0fe;
+    color: #1967d2;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.filterChipRemove {
+    border: none;
+    background: transparent;
+    color: #1967d2;
+    cursor: pointer;
+    font-weight: 700;
+    padding: 0;
+    line-height: 1;
+}
+
+.filterChipRemove:hover {
+    color: #174ea6;
+}
+
+/* Schede riepilogative del grafico */
+.metricsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.metricCard {
+    text-align: left;
+    padding: 14px 16px;
+    border: 1px solid #dcdcde;
+    border-top: 4px solid transparent;
+    border-radius: 4px;
+    background-color: #f6f7f7;
+    color: #646970;
+    cursor: pointer;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.metricCard:hover {
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.metricCardActive {
+    background-color: #fff;
+    color: #1d2327;
+    border-top-color: var(--metric-color, #4285f4);
+}
+
+.metricLabel {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.metricValue {
+    font-size: 24px;
+    font-weight: 600;
+    color: #50575e;
+}
+
+.metricCardActive .metricValue {
+    color: var(--metric-color, #4285f4);
+}
+
+/* Tabella DataViews */
+.tableWrapper {
+    margin-top: 24px;
+}
+
+.tableLoading {
+    padding: 24px;
+    text-align: center;
+}
+
+.pageLink {
+    word-break: break-all;
+}

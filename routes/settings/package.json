@@ -1,0 +1,6 @@
+{
+	"route": {
+		"path": "/{-$tab}",
+		"page": "search-console-dashboard"
+	}
+}

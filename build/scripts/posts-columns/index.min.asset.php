@@ -1,0 +1,1 @@
+<?php return array('dependencies' => array('react-jsx-runtime', 'wp-api-fetch', 'wp-date', 'wp-element', 'wp-escape-html', 'wp-i18n'), 'version' => '89eb8a9de2bc443eb91e');

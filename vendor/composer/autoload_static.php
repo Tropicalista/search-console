@@ -7,24 +7,31 @@ namespace Composer\Autoload;
 class ComposerStaticInit1e8350b80f1e75756cd30b10a0cfd18b
 {
     public static $prefixLengthsPsr4 = array (
-        'A' => 
+        'A' =>
         array (
             'Appsero\\' => 8,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'Appsero\\' => 
+        'Appsero\\' =>
         array (
             0 => __DIR__ . '/..' . '/appsero/client/src',
         ),
     );
 
     public static $classMap = array (
+        'Appsero\\Client' => __DIR__ . '/..' . '/appsero/client/src/Client.php',
+        'Appsero\\Insights' => __DIR__ . '/..' . '/appsero/client/src/Insights.php',
+        'Appsero\\License' => __DIR__ . '/..' . '/appsero/client/src/License.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'Search_Console\\Api' => __DIR__ . '/../..' . '/includes/Api.php',
-        'Search_Console\\Encryption' => __DIR__ . '/../..' . '/includes/Encryption.php',
-        'Search_Console\\Rest\\Token' => __DIR__ . '/../..' . '/includes/Rest/Token.php',
+        'Search_Console\\Admin' => __DIR__ . '/../..' . '/includes/class-admin.php',
+        'Search_Console\\Api' => __DIR__ . '/../..' . '/includes/class-api.php',
+        'Search_Console\\Dashboard_Widget' => __DIR__ . '/../..' . '/includes/class-dashboard-widget.php',
+        'Search_Console\\Encryption' => __DIR__ . '/../..' . '/includes/class-encryption.php',
+        'Search_Console\\Posts_Columns' => __DIR__ . '/../..' . '/includes/class-posts-columns.php',
+        'Search_Console\\Rest' => __DIR__ . '/../..' . '/includes/class-rest.php',
+        'Search_Console\\Settings' => __DIR__ . '/../..' . '/includes/class-settings.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

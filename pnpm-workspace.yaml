@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+allowBuilds:
+  "@parcel/watcher": false
+  core-js: false
+  core-js-pure: false
+  esbuild: false
+overrides:
+  "@pdf-embed/admin-ui": "link:../pdf-embed/packages/admin-ui"

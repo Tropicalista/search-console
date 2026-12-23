@@ -3,6 +3,10 @@
 /.github
 /.vscode
 /src
+/src_old
+/routes
+/packages
+/languages
 
 .distignore
 .DS_Store
@@ -25,3 +29,7 @@ config.json
 webpack.config.js
 scoper.inc.php
 yarn.lock
+
+*.zip
+*.psd
+*.map

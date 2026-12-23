@@ -1,0 +1,6 @@
+{
+  "name": "@search-console/oauth",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/index.tsx"
+}

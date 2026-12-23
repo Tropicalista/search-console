@@ -1,10 +1,10 @@
 === Search Console ===
 Contributors: tropicalista
-Donate link: https://www.formello.net
+Donate link: https://www.francescopepe.com
 Tags: search console, google search console, search console widget, search console metatag
-Requires at least: 5.6
-Requires PHP: 5.6
-Tested up to: 6.8
+Requires at least: 7.0
+Requires PHP: 7.0
+Tested up to: 7.2
 Stable tag: 3.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -89,6 +89,9 @@ No data will be shared to anyone. Only authorized account will see your data.
 
 
 == Changelog ==
+
+= 4.0.0 =
+* Refactored using more modern approach
 
 = 3.1.3 =
 * Code cleanup

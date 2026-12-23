@@ -1,0 +1,14 @@
+{
+    "name": "@search-console/widget",
+    "version": "1.0.0",
+    "private": true,
+    "wpScript": true,
+    "module": "build-module/index.mjs",
+    "main": "build/index.cjs",
+    "types": "src/index.tsx",
+    "dependencies": {
+        "@search-console/dashboard": "workspace:*",
+        "@search-console/gapi": "workspace:*",
+        "@wordpress/element": "*"
+    }
+}

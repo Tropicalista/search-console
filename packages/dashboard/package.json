@@ -1,0 +1,8 @@
+{
+  "name": "@search-console/dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "module": "build-module/index.mjs",
+  "main": "build/index.cjs",
+  "types": "src/index.tsx"
+}
