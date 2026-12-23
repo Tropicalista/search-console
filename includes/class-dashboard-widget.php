@@ -57,14 +57,10 @@ class Dashboard_Widget {
 			return;
 		}
 
-		// Questi dati finiscono nell'HTML: niente segreti.
-		$token = $option['token'];
-		unset( $token['refresh_token'] );
-
 		$data = array(
-			'token'        => $token,
+			'token'        => $option['token'],
 			'nonce'        => wp_create_nonce( 'wp_rest' ),
-			'settings'     => array( 'site' => $option['site'] ),
+			'settings'     => $option,
 			'dashboardUrl' => $dashboard_url,
 		);
 

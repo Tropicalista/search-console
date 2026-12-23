@@ -35,7 +35,7 @@ add_action(
 function search_console_activate() {
 
 	$plugin_data    = get_plugin_data( __FILE__ );
-	$version        = get_option( 'search_console_version', false );
+	$version        = get_option( 'serach_console_version', false );
 	$plugin_version = $version ? $version : $plugin_data['Version'];
 
 	if ( version_compare( $plugin_version, '2.6.0', '<' ) ) {
@@ -44,7 +44,7 @@ function search_console_activate() {
 		delete_option( 'searchconsole_token' );
 	}
 
-	update_option( 'search_console_version', $plugin_data['Version'] );
+	update_option( 'search_console_version', $plugin_version );
 
 	$administrator_role = get_role( 'administrator' );
 

@@ -171,7 +171,7 @@ class Settings {
 	 * @return void
 	 */
 	public function maybe_upgrade_option(): void {
-		if ( (int) get_option( 'search_console_db_version', 1 ) >= 2 ) {
+		if ( (int) get_option( 'search_console_db_version', 1 ) >= 4 ) {
 			return;
 		}
 
