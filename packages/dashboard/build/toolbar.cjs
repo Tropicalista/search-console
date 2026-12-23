@@ -7,6 +7,7 @@ let _wordpress_element = require("@wordpress/element");
 let _wordpress_components = require("@wordpress/components");
 let _wordpress_ui = require("@wordpress/ui");
 let __utils_ts = require("./utils.cjs");
+let _wordpress_i18n = require("@wordpress/i18n");
 let react_jsx_runtime = require("react/jsx-runtime");
 // node_modules/.pnpm/@wordpress+style-runtime@0.17.0/node_modules/@wordpress/style-runtime/src/index.ts
 const STYLE_HASH_ATTRIBUTE = "data-wp-hash";
@@ -148,37 +149,41 @@ function getPastDate(daysAgo) {
 const hasFixedValues = (dimension) => dimension === "country" || dimension === "device";
 const TEXT_OPERATORS = [
 	{
-		label: "Contains",
+		label: (0, _wordpress_i18n.__)("Contains", "search-console"),
 		value: "contains"
 	},
 	{
-		label: "Does not contain",
+		label: (0, _wordpress_i18n.__)("Does not contain", "search-console"),
 		value: "notContains"
 	},
 	{
-		label: "Exactly matches",
+		label: (0, _wordpress_i18n.__)("Exactly matches", "search-console"),
 		value: "equals"
 	},
 	{
-		label: "Does not equal",
+		label: (0, _wordpress_i18n.__)("Does not equal", "search-console"),
 		value: "notEquals"
 	},
 	{
-		label: "Matching regex",
+		label: (0, _wordpress_i18n.__)("Matching regex", "search-console"),
 		value: "includingRegex"
 	},
 	{
-		label: "Not matching regex",
+		label: (0, _wordpress_i18n.__)("Not matching regex", "search-console"),
 		value: "excludingRegex"
 	}
 ];
 const FIXED_OPERATORS = [{
-	label: "Is",
+	label: (0, _wordpress_i18n.__)("Is", "search-console"),
 	value: "equals"
 }, {
-	label: "Is not",
+	label: (0, _wordpress_i18n.__)("Is not", "search-console"),
 	value: "notEquals"
 }];
+const findCountry = (text) => {
+	const needle = text.trim().toLowerCase();
+	return __utils_ts.COUNTRY_OPTIONS.find(({ value, label }) => value === needle || label.toLowerCase() === needle);
+};
 function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 	const [activePreset, setActivePreset] = (0, _wordpress_element.useState)("28d");
 	const [isDatePopoverOpen, setIsDatePopoverOpen] = (0, _wordpress_element.useState)(false);
@@ -186,6 +191,7 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 	const [filterDim, setFilterDim] = (0, _wordpress_element.useState)("query");
 	const [filterOp, setFilterOp] = (0, _wordpress_element.useState)("contains");
 	const [filterExpr, setFilterExpr] = (0, _wordpress_element.useState)("");
+	const selectedCountry = findCountry(filterExpr)?.value;
 	const applyDatePreset = (preset) => {
 		setActivePreset(preset);
 		if (preset === "custom") {
@@ -210,11 +216,12 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 		setFilterExpr(dimension === "device" ? "DESKTOP" : "");
 	};
 	const handleAddFilter = () => {
-		if (!filterExpr.trim()) return;
+		const expression = filterDim === "country" ? findCountry(filterExpr)?.value : filterExpr.trim();
+		if (!expression) return;
 		const updatedFilters = [...(query.dimensionFilterGroups?.[0]?.filters || []).filter((f) => !(hasFixedValues(filterDim) && filterOp === "equals" && f.dimension === filterDim)), {
 			dimension: filterDim,
 			operator: filterOp,
-			expression: filterExpr.trim()
+			expression
 		}];
 		onChangeQuery({
 			...query,
@@ -244,23 +251,23 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 				value: query.type || "web",
 				options: [
 					{
-						label: "Search type: Web",
+						label: (0, _wordpress_i18n.__)("Search type: Web", "search-console"),
 						value: "web"
 					},
 					{
-						label: "Search type: Image",
+						label: (0, _wordpress_i18n.__)("Search type: Image", "search-console"),
 						value: "image"
 					},
 					{
-						label: "Search type: Video",
+						label: (0, _wordpress_i18n.__)("Search type: Video", "search-console"),
 						value: "video"
 					},
 					{
-						label: "Search type: News",
+						label: (0, _wordpress_i18n.__)("Search type: News", "search-console"),
 						value: "news"
 					},
 					{
-						label: "Search type: Discover",
+						label: (0, _wordpress_i18n.__)("Search type: Discover", "search-console"),
 						value: "discover"
 					}
 				],
@@ -310,23 +317,48 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 								options: hasFixedValues(filterDim) ? FIXED_OPERATORS : TEXT_OPERATORS,
 								onChange: setFilterOp
 							}),
-							filterDim === "country" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.ComboboxControl, {
-								label: "Country",
+							filterDim === "country" && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(_wordpress_ui.Autocomplete.Root, {
+								inline: true,
+								open: true,
+								items: __utils_ts.COUNTRY_OPTIONS,
+								itemToStringValue: (item) => item.label,
 								value: filterExpr,
-								options: __utils_ts.COUNTRY_OPTIONS,
-								onChange: (val) => setFilterExpr(val ?? "")
+								onValueChange: setFilterExpr,
+								children: [
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_ui.Autocomplete.Input, {
+										"aria-label": "Country",
+										placeholder: "Cerca un paese..."
+									}),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_ui.Autocomplete.Empty, { children: "Nessun paese trovato." }),
+									/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_ui.Autocomplete.List, {
+										style: {
+											maxHeight: 200,
+											overflowY: "auto"
+										},
+										children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_ui.Autocomplete.ListBody, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_ui.Autocomplete.Collection, { children: (item) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_ui.Autocomplete.Item, {
+											value: item,
+											onClick: () => setFilterExpr(item.label),
+											"aria-current": item.value === selectedCountry,
+											style: item.value === selectedCountry ? {
+												background: "color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 12%, transparent)",
+												fontWeight: 600
+											} : void 0,
+											children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(_wordpress_ui.Autocomplete.ItemLabel, { children: [item.value === selectedCountry && "✓ ", item.label] })
+										}, item.value) }) })
+									})
+								]
 							}),
 							filterDim === "device" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.SelectControl, {
-								label: "Device",
+								label: (0, _wordpress_i18n.__)("Device", "search-console"),
 								value: filterExpr,
 								options: __utils_ts.DEVICE_OPTIONS,
 								onChange: setFilterExpr
 							}),
 							!hasFixedValues(filterDim) && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.TextControl, {
-								label: "Value",
+								label: (0, _wordpress_i18n.__)("Value", "search-console"),
 								value: filterExpr,
 								onChange: setFilterExpr,
-								placeholder: "E.g. wordpress, /blog/..."
+								placeholder: (0, _wordpress_i18n.__)("E.g. wordpress, /blog/…", "search-console")
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 								className: style_module_default.filterPopoverActions,
@@ -337,6 +369,8 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Button, {
 									variant: "primary",
 									onClick: handleAddFilter,
+									disabled: filterDim === "country" ? !findCountry(filterExpr) : !filterExpr.trim(),
+									accessibleWhenDisabled: true,
 									children: "Apply"
 								})]
 							})
@@ -357,7 +391,7 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 					type: "button",
 					onClick: () => handleRemoveFilter(index),
 					className: style_module_default.filterChipRemove,
-					"aria-label": "Remove filter",
+					"aria-label": (0, _wordpress_i18n.__)("Remove filter", "search-console"),
 					children: "×"
 				})]
 			}, `${filter.dimension}-${filter.expression}-${index}`)),
@@ -380,10 +414,10 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: style_module_default.presetButtons,
 							children: [
-								["7d", "Last 7 days"],
-								["28d", "Last 28 days"],
-								["3m", "Last 3 months"],
-								["6m", "Last 6 months"]
+								["7d", (0, _wordpress_i18n.__)("Last 7 days", "search-console")],
+								["28d", (0, _wordpress_i18n.__)("Last 28 days", "search-console")],
+								["3m", (0, _wordpress_i18n.__)("Last 3 months", "search-console")],
+								["6m", (0, _wordpress_i18n.__)("Last 6 months", "search-console")]
 							].map(([key, label]) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_wordpress_components.Button, {
 								variant: activePreset === key ? "primary" : "secondary",
 								size: "small",

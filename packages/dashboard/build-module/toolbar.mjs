@@ -1,7 +1,8 @@
 import { useState } from "@wordpress/element";
-import { Button, ComboboxControl, Popover, SelectControl, TextControl } from "@wordpress/components";
-import { RangeCalendar } from "@wordpress/ui";
+import { Button, Popover, SelectControl, TextControl } from "@wordpress/components";
+import { Autocomplete, RangeCalendar } from "@wordpress/ui";
 import { COUNTRY_OPTIONS, DEVICE_OPTIONS, formatDimensionLabel } from "./utils.mjs";
+import { __ } from "@wordpress/i18n";
 import { jsx, jsxs } from "react/jsx-runtime";
 // node_modules/.pnpm/@wordpress+style-runtime@0.17.0/node_modules/@wordpress/style-runtime/src/index.ts
 const STYLE_HASH_ATTRIBUTE = "data-wp-hash";
@@ -143,37 +144,41 @@ function getPastDate(daysAgo) {
 const hasFixedValues = (dimension) => dimension === "country" || dimension === "device";
 const TEXT_OPERATORS = [
 	{
-		label: "Contains",
+		label: __("Contains", "search-console"),
 		value: "contains"
 	},
 	{
-		label: "Does not contain",
+		label: __("Does not contain", "search-console"),
 		value: "notContains"
 	},
 	{
-		label: "Exactly matches",
+		label: __("Exactly matches", "search-console"),
 		value: "equals"
 	},
 	{
-		label: "Does not equal",
+		label: __("Does not equal", "search-console"),
 		value: "notEquals"
 	},
 	{
-		label: "Matching regex",
+		label: __("Matching regex", "search-console"),
 		value: "includingRegex"
 	},
 	{
-		label: "Not matching regex",
+		label: __("Not matching regex", "search-console"),
 		value: "excludingRegex"
 	}
 ];
 const FIXED_OPERATORS = [{
-	label: "Is",
+	label: __("Is", "search-console"),
 	value: "equals"
 }, {
-	label: "Is not",
+	label: __("Is not", "search-console"),
 	value: "notEquals"
 }];
+const findCountry = (text) => {
+	const needle = text.trim().toLowerCase();
+	return COUNTRY_OPTIONS.find(({ value, label }) => value === needle || label.toLowerCase() === needle);
+};
 function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 	const [activePreset, setActivePreset] = useState("28d");
 	const [isDatePopoverOpen, setIsDatePopoverOpen] = useState(false);
@@ -181,6 +186,7 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 	const [filterDim, setFilterDim] = useState("query");
 	const [filterOp, setFilterOp] = useState("contains");
 	const [filterExpr, setFilterExpr] = useState("");
+	const selectedCountry = findCountry(filterExpr)?.value;
 	const applyDatePreset = (preset) => {
 		setActivePreset(preset);
 		if (preset === "custom") {
@@ -205,11 +211,12 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 		setFilterExpr(dimension === "device" ? "DESKTOP" : "");
 	};
 	const handleAddFilter = () => {
-		if (!filterExpr.trim()) return;
+		const expression = filterDim === "country" ? findCountry(filterExpr)?.value : filterExpr.trim();
+		if (!expression) return;
 		const updatedFilters = [...(query.dimensionFilterGroups?.[0]?.filters || []).filter((f) => !(hasFixedValues(filterDim) && filterOp === "equals" && f.dimension === filterDim)), {
 			dimension: filterDim,
 			operator: filterOp,
-			expression: filterExpr.trim()
+			expression
 		}];
 		onChangeQuery({
 			...query,
@@ -239,23 +246,23 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 				value: query.type || "web",
 				options: [
 					{
-						label: "Search type: Web",
+						label: __("Search type: Web", "search-console"),
 						value: "web"
 					},
 					{
-						label: "Search type: Image",
+						label: __("Search type: Image", "search-console"),
 						value: "image"
 					},
 					{
-						label: "Search type: Video",
+						label: __("Search type: Video", "search-console"),
 						value: "video"
 					},
 					{
-						label: "Search type: News",
+						label: __("Search type: News", "search-console"),
 						value: "news"
 					},
 					{
-						label: "Search type: Discover",
+						label: __("Search type: Discover", "search-console"),
 						value: "discover"
 					}
 				],
@@ -305,23 +312,48 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 								options: hasFixedValues(filterDim) ? FIXED_OPERATORS : TEXT_OPERATORS,
 								onChange: setFilterOp
 							}),
-							filterDim === "country" && /* @__PURE__ */ jsx(ComboboxControl, {
-								label: "Country",
+							filterDim === "country" && /* @__PURE__ */ jsxs(Autocomplete.Root, {
+								inline: true,
+								open: true,
+								items: COUNTRY_OPTIONS,
+								itemToStringValue: (item) => item.label,
 								value: filterExpr,
-								options: COUNTRY_OPTIONS,
-								onChange: (val) => setFilterExpr(val ?? "")
+								onValueChange: setFilterExpr,
+								children: [
+									/* @__PURE__ */ jsx(Autocomplete.Input, {
+										"aria-label": "Country",
+										placeholder: "Cerca un paese..."
+									}),
+									/* @__PURE__ */ jsx(Autocomplete.Empty, { children: "Nessun paese trovato." }),
+									/* @__PURE__ */ jsx(Autocomplete.List, {
+										style: {
+											maxHeight: 200,
+											overflowY: "auto"
+										},
+										children: /* @__PURE__ */ jsx(Autocomplete.ListBody, { children: /* @__PURE__ */ jsx(Autocomplete.Collection, { children: (item) => /* @__PURE__ */ jsx(Autocomplete.Item, {
+											value: item,
+											onClick: () => setFilterExpr(item.label),
+											"aria-current": item.value === selectedCountry,
+											style: item.value === selectedCountry ? {
+												background: "color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 12%, transparent)",
+												fontWeight: 600
+											} : void 0,
+											children: /* @__PURE__ */ jsxs(Autocomplete.ItemLabel, { children: [item.value === selectedCountry && "✓ ", item.label] })
+										}, item.value) }) })
+									})
+								]
 							}),
 							filterDim === "device" && /* @__PURE__ */ jsx(SelectControl, {
-								label: "Device",
+								label: __("Device", "search-console"),
 								value: filterExpr,
 								options: DEVICE_OPTIONS,
 								onChange: setFilterExpr
 							}),
 							!hasFixedValues(filterDim) && /* @__PURE__ */ jsx(TextControl, {
-								label: "Value",
+								label: __("Value", "search-console"),
 								value: filterExpr,
 								onChange: setFilterExpr,
-								placeholder: "E.g. wordpress, /blog/..."
+								placeholder: __("E.g. wordpress, /blog/…", "search-console")
 							}),
 							/* @__PURE__ */ jsxs("div", {
 								className: style_module_default.filterPopoverActions,
@@ -332,6 +364,8 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 								}), /* @__PURE__ */ jsx(Button, {
 									variant: "primary",
 									onClick: handleAddFilter,
+									disabled: filterDim === "country" ? !findCountry(filterExpr) : !filterExpr.trim(),
+									accessibleWhenDisabled: true,
 									children: "Apply"
 								})]
 							})
@@ -352,7 +386,7 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 					type: "button",
 					onClick: () => handleRemoveFilter(index),
 					className: style_module_default.filterChipRemove,
-					"aria-label": "Remove filter",
+					"aria-label": __("Remove filter", "search-console"),
 					children: "×"
 				})]
 			}, `${filter.dimension}-${filter.expression}-${index}`)),
@@ -375,10 +409,10 @@ function SearchAnalyticsToolbar({ query, onChangeQuery }) {
 						children: [/* @__PURE__ */ jsx("div", {
 							className: style_module_default.presetButtons,
 							children: [
-								["7d", "Last 7 days"],
-								["28d", "Last 28 days"],
-								["3m", "Last 3 months"],
-								["6m", "Last 6 months"]
+								["7d", __("Last 7 days", "search-console")],
+								["28d", __("Last 28 days", "search-console")],
+								["3m", __("Last 3 months", "search-console")],
+								["6m", __("Last 6 months", "search-console")]
 							].map(([key, label]) => /* @__PURE__ */ jsx(Button, {
 								variant: activePreset === key ? "primary" : "secondary",
 								size: "small",

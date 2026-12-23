@@ -1,4 +1,4 @@
-// Map ISO 3166-1 alpha-3 -> alpha-2
+import { __ } from '@wordpress/i18n';
 const ALPHA3_TO_ALPHA2: Record< string, string > = {
 	ita: 'IT',
 	usa: 'US',
@@ -72,7 +72,7 @@ export function formatDimensionLabel(
 	rawValue: string
 ): string {
 	if ( ! rawValue ) {
-		return '(non impostato)';
+		return __( '(not set)', 'search-console' );
 	}
 
 	if ( dimension === 'country' ) {
@@ -85,9 +85,9 @@ export function formatDimensionLabel(
 
 	if ( dimension === 'device' ) {
 		const devices: Record< string, string > = {
-			DESKTOP: 'Computer',
-			MOBILE: 'Dispositivo mobile',
-			TABLET: 'Tablet',
+			DESKTOP: __( 'Desktop', 'search-console' ),
+			MOBILE: __( 'Mobile', 'search-console' ),
+			TABLET: __( 'Tablet', 'search-console' ),
 		};
 		return devices[ rawValue.toUpperCase() ] || rawValue;
 	}

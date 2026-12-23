@@ -1,15 +1,15 @@
 import { useState } from '@wordpress/element';
 import {
 	Button,
-	ComboboxControl,
 	Popover,
 	SelectControl,
 	TextControl,
 } from '@wordpress/components';
-import { RangeCalendar } from '@wordpress/ui';
+import { Autocomplete, RangeCalendar } from '@wordpress/ui';
 import { SearchAnalyticsQuery, SearchType } from './types';
 import { COUNTRY_OPTIONS, DEVICE_OPTIONS, formatDimensionLabel } from './utils';
 import styles from './style.module.css';
+import { __ } from '@wordpress/i18n';
 
 interface ToolbarProps {
 	query: SearchAnalyticsQuery;
@@ -41,18 +41,36 @@ const hasFixedValues = ( dimension: string ) =>
 	dimension === 'country' || dimension === 'device';
 
 const TEXT_OPERATORS = [
-	{ label: 'Contains', value: 'contains' },
-	{ label: 'Does not contain', value: 'notContains' },
-	{ label: 'Exactly matches', value: 'equals' },
-	{ label: 'Does not equal', value: 'notEquals' },
-	{ label: 'Matching regex', value: 'includingRegex' },
-	{ label: 'Not matching regex', value: 'excludingRegex' },
+	{ label: __( 'Contains', 'search-console' ), value: 'contains' },
+	{
+		label: __( 'Does not contain', 'search-console' ),
+		value: 'notContains',
+	},
+	{ label: __( 'Exactly matches', 'search-console' ), value: 'equals' },
+	{ label: __( 'Does not equal', 'search-console' ), value: 'notEquals' },
+	{
+		label: __( 'Matching regex', 'search-console' ),
+		value: 'includingRegex',
+	},
+	{
+		label: __( 'Not matching regex', 'search-console' ),
+		value: 'excludingRegex',
+	},
 ];
 
 const FIXED_OPERATORS = [
-	{ label: 'Is', value: 'equals' },
-	{ label: 'Is not', value: 'notEquals' },
+	{ label: __( 'Is', 'search-console' ), value: 'equals' },
+	{ label: __( 'Is not', 'search-console' ), value: 'notEquals' },
 ];
+
+// Autocomplete accetta testo libero: qui lo traduciamo nel codice del paese.
+const findCountry = ( text: string ) => {
+	const needle = text.trim().toLowerCase();
+	return COUNTRY_OPTIONS.find(
+		( { value, label } ) =>
+			value === needle || label.toLowerCase() === needle
+	);
+};
 
 export function SearchAnalyticsToolbar( {
 	query,
@@ -66,6 +84,9 @@ export function SearchAnalyticsToolbar( {
 	const [ filterDim, setFilterDim ] = useState( 'query' );
 	const [ filterOp, setFilterOp ] = useState( 'contains' );
 	const [ filterExpr, setFilterExpr ] = useState( '' );
+
+	// Autocomplete non ha uno stato "selezionato": lo ricaviamo dal testo.
+	const selectedCountry = findCountry( filterExpr )?.value;
 
 	// 1. Date preset handling (Search Console is roughly 2 days behind the final data)
 	const applyDatePreset = ( preset: DatePreset ) => {
@@ -98,7 +119,12 @@ export function SearchAnalyticsToolbar( {
 
 	// 2. Add a new filter to dimensionFilterGroups
 	const handleAddFilter = () => {
-		if ( ! filterExpr.trim() ) {
+		const expression =
+			filterDim === 'country'
+				? findCountry( filterExpr )?.value
+				: filterExpr.trim();
+
+		if ( ! expression ) {
 			return;
 		}
 
@@ -117,7 +143,7 @@ export function SearchAnalyticsToolbar( {
 			{
 				dimension: filterDim,
 				operator: filterOp,
-				expression: filterExpr.trim(),
+				expression,
 			},
 		];
 
@@ -160,11 +186,26 @@ export function SearchAnalyticsToolbar( {
 			<SelectControl< SearchType >
 				value={ query.type || 'web' }
 				options={ [
-					{ label: 'Search type: Web', value: 'web' },
-					{ label: 'Search type: Image', value: 'image' },
-					{ label: 'Search type: Video', value: 'video' },
-					{ label: 'Search type: News', value: 'news' },
-					{ label: 'Search type: Discover', value: 'discover' },
+					{
+						label: __( 'Search type: Web', 'search-console' ),
+						value: 'web',
+					},
+					{
+						label: __( 'Search type: Image', 'search-console' ),
+						value: 'image',
+					},
+					{
+						label: __( 'Search type: Video', 'search-console' ),
+						value: 'video',
+					},
+					{
+						label: __( 'Search type: News', 'search-console' ),
+						value: 'news',
+					},
+					{
+						label: __( 'Search type: Discover', 'search-console' ),
+						value: 'discover',
+					},
 				] }
 				onChange={ ( val ) => onChangeQuery( { ...query, type: val } ) }
 			/>
@@ -186,7 +227,7 @@ export function SearchAnalyticsToolbar( {
 						onClose={ () => setIsFilterPopoverOpen( false ) }
 					>
 						<div className={ styles.filterPopoverContent }>
-							<SelectControl
+							<SelectControl< string >
 								label="Dimension"
 								value={ filterDim }
 								options={ [
@@ -214,18 +255,73 @@ export function SearchAnalyticsToolbar( {
 								onChange={ setFilterOp }
 							/>
 							{ filterDim === 'country' && (
-								<ComboboxControl
-									label="Country"
+								<Autocomplete.Root
+									inline
+									open
+									items={ COUNTRY_OPTIONS }
+									itemToStringValue={ ( item ) => item.label }
 									value={ filterExpr }
-									options={ COUNTRY_OPTIONS }
-									onChange={ ( val ) =>
-										setFilterExpr( val ?? '' )
-									}
-								/>
+									onValueChange={ setFilterExpr }
+								>
+									<Autocomplete.Input
+										aria-label="Country"
+										placeholder="Cerca un paese..."
+									/>
+									<Autocomplete.Empty>
+										Nessun paese trovato.
+									</Autocomplete.Empty>
+									<Autocomplete.List
+										style={ {
+											maxHeight: 200,
+											overflowY: 'auto',
+										} }
+									>
+										<Autocomplete.ListBody>
+											<Autocomplete.Collection>
+												{ ( item: {
+													value: string;
+													label: string;
+												} ) => (
+													<Autocomplete.Item
+														key={ item.value }
+														value={ item }
+														// Senza Popup l'input non si compila da solo.
+														onClick={ () =>
+															setFilterExpr(
+																item.label
+															)
+														}
+														aria-current={
+															item.value ===
+															selectedCountry
+														}
+														style={
+															item.value ===
+															selectedCountry
+																? {
+																		background:
+																			'color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 12%, transparent)',
+																		fontWeight: 600,
+																	}
+																: undefined
+														}
+													>
+														<Autocomplete.ItemLabel>
+															{ item.value ===
+																selectedCountry &&
+																'✓ ' }
+															{ item.label }
+														</Autocomplete.ItemLabel>
+													</Autocomplete.Item>
+												) }
+											</Autocomplete.Collection>
+										</Autocomplete.ListBody>
+									</Autocomplete.List>
+								</Autocomplete.Root>
 							) }
 							{ filterDim === 'device' && (
 								<SelectControl
-									label="Device"
+									label={ __( 'Device', 'search-console' ) }
 									value={ filterExpr }
 									options={ DEVICE_OPTIONS }
 									onChange={ setFilterExpr }
@@ -233,10 +329,13 @@ export function SearchAnalyticsToolbar( {
 							) }
 							{ ! hasFixedValues( filterDim ) && (
 								<TextControl
-									label="Value"
+									label={ __( 'Value', 'search-console' ) }
 									value={ filterExpr }
 									onChange={ setFilterExpr }
-									placeholder="E.g. wordpress, /blog/..."
+									placeholder={ __(
+										'E.g. wordpress, /blog/…',
+										'search-console'
+									) }
 								/>
 							) }
 							<div className={ styles.filterPopoverActions }>
@@ -251,6 +350,12 @@ export function SearchAnalyticsToolbar( {
 								<Button
 									variant="primary"
 									onClick={ handleAddFilter }
+									disabled={
+										filterDim === 'country'
+											? ! findCountry( filterExpr )
+											: ! filterExpr.trim()
+									}
+									accessibleWhenDisabled
 								>
 									Apply
 								</Button>
@@ -279,7 +384,7 @@ export function SearchAnalyticsToolbar( {
 						type="button"
 						onClick={ () => handleRemoveFilter( index ) }
 						className={ styles.filterChipRemove }
-						aria-label="Remove filter"
+						aria-label={ __( 'Remove filter', 'search-console' ) }
 					>
 						×
 					</button>
@@ -304,10 +409,34 @@ export function SearchAnalyticsToolbar( {
 							<div className={ styles.presetButtons }>
 								{ (
 									[
-										[ '7d', 'Last 7 days' ],
-										[ '28d', 'Last 28 days' ],
-										[ '3m', 'Last 3 months' ],
-										[ '6m', 'Last 6 months' ],
+										[
+											'7d',
+											__(
+												'Last 7 days',
+												'search-console'
+											),
+										],
+										[
+											'28d',
+											__(
+												'Last 28 days',
+												'search-console'
+											),
+										],
+										[
+											'3m',
+											__(
+												'Last 3 months',
+												'search-console'
+											),
+										],
+										[
+											'6m',
+											__(
+												'Last 6 months',
+												'search-console'
+											),
+										],
 									] as const
 								 ).map( ( [ key, label ] ) => (
 									<Button

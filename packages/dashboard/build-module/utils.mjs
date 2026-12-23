@@ -1,3 +1,4 @@
+import { __ } from "@wordpress/i18n";
 // packages/dashboard/src/utils.ts
 const ALPHA3_TO_ALPHA2 = {
 	ita: "IT",
@@ -64,16 +65,16 @@ const DEVICE_OPTIONS = [
 	label: formatDimensionLabel("device", value)
 }));
 function formatDimensionLabel(dimension, rawValue) {
-	if (!rawValue) return "(non impostato)";
+	if (!rawValue) return __("(not set)", "search-console");
 	if (dimension === "country") {
 		const code2 = ALPHA3_TO_ALPHA2[rawValue.toLowerCase()];
 		if (code2) return regionNames.of(code2) || rawValue.toUpperCase();
 		return rawValue.toUpperCase();
 	}
 	if (dimension === "device") return {
-		DESKTOP: "Computer",
-		MOBILE: "Dispositivo mobile",
-		TABLET: "Tablet"
+		DESKTOP: __("Desktop", "search-console"),
+		MOBILE: __("Mobile", "search-console"),
+		TABLET: __("Tablet", "search-console")
 	}[rawValue.toUpperCase()] || rawValue;
 	return rawValue;
 }

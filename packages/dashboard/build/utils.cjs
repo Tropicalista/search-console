@@ -3,6 +3,7 @@ Object.defineProperties(exports, {
 	__esModule: { value: true },
 	[Symbol.toStringTag]: { value: "Module" }
 });
+let _wordpress_i18n = require("@wordpress/i18n");
 // packages/dashboard/src/utils.ts
 const ALPHA3_TO_ALPHA2 = {
 	ita: "IT",
@@ -69,16 +70,16 @@ const DEVICE_OPTIONS = [
 	label: formatDimensionLabel("device", value)
 }));
 function formatDimensionLabel(dimension, rawValue) {
-	if (!rawValue) return "(non impostato)";
+	if (!rawValue) return (0, _wordpress_i18n.__)("(not set)", "search-console");
 	if (dimension === "country") {
 		const code2 = ALPHA3_TO_ALPHA2[rawValue.toLowerCase()];
 		if (code2) return regionNames.of(code2) || rawValue.toUpperCase();
 		return rawValue.toUpperCase();
 	}
 	if (dimension === "device") return {
-		DESKTOP: "Computer",
-		MOBILE: "Dispositivo mobile",
-		TABLET: "Tablet"
+		DESKTOP: (0, _wordpress_i18n.__)("Desktop", "search-console"),
+		MOBILE: (0, _wordpress_i18n.__)("Mobile", "search-console"),
+		TABLET: (0, _wordpress_i18n.__)("Tablet", "search-console")
 	}[rawValue.toUpperCase()] || rawValue;
 	return rawValue;
 }
