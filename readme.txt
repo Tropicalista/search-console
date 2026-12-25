@@ -5,7 +5,7 @@ Tags: search console, google search console, search console widget, search conso
 Requires at least: 7.0
 Requires PHP: 7.0
 Tested up to: 7.2
-Stable tag: 4.0.1
+Stable tag: 4.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,10 @@ No data will be shared to anyone. Only authorized account will see your data.
 
 
 == Changelog ==
+
+= 4.0.2 =
+* Fix translation strings
+* Added all countries
 
 = 4.0.1 =
 * Better Security
