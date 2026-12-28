@@ -30,6 +30,7 @@ class Admin {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'register_menus' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ), 20 );
+		add_action( 'search-console-dashboard-wp-admin_init', array( $this, 'set_route_translations' ), 20 );
 	}
 
 	/**
@@ -100,12 +101,26 @@ class Admin {
 
 		if ( 'index.php' === $hook ) {
 			wp_enqueue_script( 'search-console-widget' );
+			wp_set_script_translations( 'search-console-widget', 'search-console' );
 			return;
 		}
 
 		$screen = get_current_screen();
 		if ( $screen && in_array( $screen->post_type, Posts_Columns::get_enabled_post_types(), true ) ) {
 			wp_enqueue_script( 'search-console-posts-columns' );
+			wp_set_script_translations( 'search-console-posts-columns', 'search-console' );
+		}
+	}
+
+	/**
+	 * Load the translations of the settings route.
+	 *
+	 * @return void
+	 */
+	public function set_route_translations(): void {
+		// Available since WordPress 7.0.
+		if ( function_exists( 'wp_set_script_module_translations' ) ) {
+			wp_set_script_module_translations( 'search-console/routes/settings/content', 'search-console' );
 		}
 	}
 }

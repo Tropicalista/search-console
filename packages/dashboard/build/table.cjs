@@ -196,7 +196,7 @@ function SearchAnalyticsTable({ query }) {
 			"clicks",
 			"impressions",
 			"ctr",
-			"position"
+			"avgPosition"
 		],
 		sort: {
 			field: "clicks",
@@ -232,7 +232,7 @@ function SearchAnalyticsTable({ query }) {
 							clicks: row.clicks ?? 0,
 							impressions: row.impressions ?? 0,
 							ctr: Number(((row.ctr ?? 0) * 100).toFixed(2)),
-							position: Number((row.position ?? 0).toFixed(1))
+							avgPosition: Number((row.position ?? 0).toFixed(1))
 						};
 					});
 					setRawRows(mapped);
@@ -289,10 +289,10 @@ function SearchAnalyticsTable({ query }) {
 			render: ({ item }) => `${item.ctr.toFixed(2).replace(".", ",")}%`
 		},
 		{
-			id: "position",
+			id: "avgPosition",
 			label: (0, _wordpress_i18n.__)("Position", "search-console"),
 			type: "number",
-			render: ({ item }) => item.position > 0 ? item.position.toFixed(1).replace(".", ",") : "-"
+			render: ({ item }) => item.avgPosition > 0 ? item.avgPosition.toFixed(1).replace(".", ",") : "-"
 		}
 	], [currentTabConfig.columnLabel, activeDimension]);
 	const { data: processedData, paginationInfo } = (0, _wordpress_element.useMemo)(() => {

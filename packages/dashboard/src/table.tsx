@@ -34,7 +34,7 @@ interface TableRowItem {
 	clicks: number;
 	impressions: number;
 	ctr: number;
-	position: number;
+	avgPosition: number;
 }
 
 export function SearchAnalyticsTable( { query }: SearchAnalyticsProps ) {
@@ -55,7 +55,7 @@ export function SearchAnalyticsTable( { query }: SearchAnalyticsProps ) {
 			'clicks',
 			'impressions',
 			'ctr',
-			'position',
+			'avgPosition',
 		],
 		sort: {
 			field: 'clicks',
@@ -105,7 +105,7 @@ export function SearchAnalyticsTable( { query }: SearchAnalyticsProps ) {
 								ctr: Number(
 									( ( row.ctr ?? 0 ) * 100 ).toFixed( 2 )
 								),
-								position: Number(
+								avgPosition: Number(
 									( row.position ?? 0 ).toFixed( 1 )
 								),
 							};
@@ -189,12 +189,12 @@ export function SearchAnalyticsTable( { query }: SearchAnalyticsProps ) {
 					`${ item.ctr.toFixed( 2 ).replace( '.', ',' ) }%`,
 			},
 			{
-				id: 'position',
+				id: 'avgPosition',
 				label: __( 'Position', 'search-console' ),
 				type: 'number',
 				render: ( { item } ) =>
-					item.position > 0
-						? item.position.toFixed( 1 ).replace( '.', ',' )
+					item.avgPosition > 0
+						? item.avgPosition.toFixed( 1 ).replace( '.', ',' )
 						: '-',
 			},
 		],
