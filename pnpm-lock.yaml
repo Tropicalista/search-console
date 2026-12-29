@@ -5,15 +5,15 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@pdf-embed/admin-ui': link:../pdf-embed/packages/admin-ui
+  '@pdf-embed/admin-ui': file:../pdf-embed/packages/admin-ui
 
 importers:
 
   .:
     dependencies:
       '@pdf-embed/admin-ui':
-        specifier: link:../pdf-embed/packages/admin-ui
-        version: link:../pdf-embed/packages/admin-ui
+        specifier: file:../pdf-embed/packages/admin-ui
+        version: file:../pdf-embed/packages/admin-ui(8ec6acf6869306420f595a0beaa6e9d4)
       '@react-oauth/google':
         specifier: ^0.6.1
         version: 0.6.1(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
@@ -1206,6 +1206,19 @@ packages:
 
   '@paulirish/trace_engine@0.0.72':
     resolution: {integrity: sha512-vXa1/bHXrQWz2/C6P79/ZQVp3X+dxLjzp1RmEjOWGi+WkiJUdjH9qgRzxs25Dct5wD2WQcmz8IqJ4M+GtEHDDQ==}
+
+  '@pdf-embed/admin-ui@file:../pdf-embed/packages/admin-ui':
+    resolution: {directory: ../pdf-embed/packages/admin-ui, type: directory}
+    peerDependencies:
+      '@wordpress/admin-ui': '*'
+      '@wordpress/components': '*'
+      '@wordpress/core-data': '*'
+      '@wordpress/data': '*'
+      '@wordpress/dataviews': '*'
+      '@wordpress/element': '*'
+      '@wordpress/i18n': '*'
+      '@wordpress/notices': '*'
+      '@wordpress/ui': '*'
 
   '@pkgr/core@0.3.6':
     resolution: {integrity: sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA==}
@@ -7821,6 +7834,18 @@ snapshots:
   '@paulirish/trace_engine@0.0.72':
     dependencies:
       third-party-web: 0.30.0
+
+  '@pdf-embed/admin-ui@file:../pdf-embed/packages/admin-ui(8ec6acf6869306420f595a0beaa6e9d4)':
+    dependencies:
+      '@wordpress/admin-ui': 3.4.1(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/components': 45.2.1(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/core-data': 9.4.1(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/data': 11.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/dataviews': 22.3.1(@emotion/is-prop-valid@1.4.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/element': 10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/i18n': 7.4.1
+      '@wordpress/notices': 6.4.1(@date-fns/tz@1.5.0)(@emotion/is-prop-valid@1.4.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/ui': 0.29.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
 
   '@pkgr/core@0.3.6': {}
 
