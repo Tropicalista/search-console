@@ -137,7 +137,7 @@ const description = createInterpolateElement(
 	{
 		a: (
 			<Link href="https://console.developers.google.com/" openInNewTab>
-				{ __( 'Google Developer Console' ) }
+				{ __( 'Google Developer Console', 'search-console' ) }
 			</Link>
 		),
 	}
@@ -200,7 +200,10 @@ const fields: Field< any >[] = [
 										href="https://developers.google.com/web/site-kit"
 										openInNewTab
 									>
-										{ __( 'Google Site Kit' ) }
+										{ __(
+											'Google Site Kit',
+											'search-console'
+										) }
 									</Link>
 								),
 							}
@@ -224,7 +227,8 @@ const fields: Field< any >[] = [
 		id: 'siteVerification',
 		label: __( 'Add Google Site Verification meta', 'search-console' ),
 		description: __(
-			'Check this if you want output meta verification on frontend.'
+			'Check this if you want output meta verification on frontend.',
+			'search-console'
 		),
 		type: 'boolean',
 		Edit: 'toggle',

@@ -7,6 +7,7 @@
 /routes
 /packages
 /languages
+/bin
 
 .distignore
 .DS_Store
@@ -34,3 +35,4 @@ yarn.lock
 *.psd
 *.json
 *.yaml
+*.map

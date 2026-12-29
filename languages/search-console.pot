@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-29T00:12:33+00:00\n"
+"POT-Creation-Date: 2026-12-29T00:34:47+00:00\n"
 "Project-Id-Version: Search Console 4.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/search-console\n"
 "X-Domain: search-console\n"
@@ -43,13 +43,13 @@ msgstr ""
 
 #: includes/class-admin.php:70
 #: includes/class-admin.php:71
-#: build/routes/settings/content.js:87789
+#: build/routes/settings/content.js:61
 msgid "Dashboard"
 msgstr ""
 
 #: includes/class-admin.php:79
 #: includes/class-admin.php:80
-#: build/routes/settings/content.js:87792
+#: build/routes/settings/content.js:62
 msgid "Settings"
 msgstr ""
 
@@ -104,323 +104,302 @@ msgstr ""
 msgid "Settings for the Search Console plugin."
 msgstr ""
 
-#: build/routes/settings/content.js:70666
-#: build/scripts/widget/index.js:968
-#: build/scripts/widget/index.js:1140
+#: build/routes/settings/content.js:2
+#: build/scripts/widget/index.js:2
 #: build/scripts/widget/index.min.js:1140
 msgid "Error while retrieving Search Analytics data."
 msgstr ""
 
-#: build/routes/settings/content.js:70695
-#: build/scripts/widget/index.js:997
-#: build/scripts/widget/index.js:1169
+#: build/routes/settings/content.js:3
+#: build/scripts/widget/index.js:3
 #: build/scripts/widget/index.min.js:1169
 msgid "No data available for the selected period."
 msgstr ""
 
-#: build/routes/settings/content.js:86664
-#: build/scripts/widget/index.js:1503
+#: build/routes/settings/content.js:4
 #: build/scripts/widget/index.min.js:1503
 msgid "Clicks"
 msgstr ""
 
-#: build/routes/settings/content.js:86670
-#: build/scripts/widget/index.js:1509
+#: build/routes/settings/content.js:5
 #: build/scripts/widget/index.min.js:1509
 msgid "Impressions"
 msgstr ""
 
-#: build/routes/settings/content.js:86682
-#: build/scripts/widget/index.js:1521
+#: build/routes/settings/content.js:6
 #: build/scripts/widget/index.min.js:1521
 msgid "Position"
 msgstr ""
 
-#: build/routes/settings/content.js:86860
-#: build/scripts/widget/index.js:1291
-#: build/scripts/widget/index.js:1709
+#: build/routes/settings/content.js:7
+#: build/scripts/widget/index.js:4
 #: build/scripts/widget/index.min.js:1709
 msgid "Contains"
 msgstr ""
 
-#: build/routes/settings/content.js:86864
-#: build/scripts/widget/index.js:1295
-#: build/scripts/widget/index.js:1713
+#: build/routes/settings/content.js:8
+#: build/scripts/widget/index.js:5
 #: build/scripts/widget/index.min.js:1713
 msgid "Does not contain"
 msgstr ""
 
-#: build/routes/settings/content.js:86868
-#: build/scripts/widget/index.js:1299
-#: build/scripts/widget/index.js:1717
+#: build/routes/settings/content.js:9
+#: build/scripts/widget/index.js:6
 #: build/scripts/widget/index.min.js:1717
 msgid "Exactly matches"
 msgstr ""
 
-#: build/routes/settings/content.js:86872
-#: build/scripts/widget/index.js:1303
-#: build/scripts/widget/index.js:1721
+#: build/routes/settings/content.js:10
+#: build/scripts/widget/index.js:7
 #: build/scripts/widget/index.min.js:1721
 msgid "Does not equal"
 msgstr ""
 
-#: build/routes/settings/content.js:86876
-#: build/scripts/widget/index.js:1307
-#: build/scripts/widget/index.js:1725
+#: build/routes/settings/content.js:11
+#: build/scripts/widget/index.js:8
 #: build/scripts/widget/index.min.js:1725
 msgid "Matching regex"
 msgstr ""
 
-#: build/routes/settings/content.js:86880
-#: build/scripts/widget/index.js:1311
-#: build/scripts/widget/index.js:1729
+#: build/routes/settings/content.js:12
+#: build/scripts/widget/index.js:9
 #: build/scripts/widget/index.min.js:1729
 msgid "Not matching regex"
 msgstr ""
 
-#: build/routes/settings/content.js:86885
-#: build/scripts/widget/index.js:1316
-#: build/scripts/widget/index.js:1734
+#: build/routes/settings/content.js:13
+#: build/scripts/widget/index.js:10
 #: build/scripts/widget/index.min.js:1734
 msgid "Is"
 msgstr ""
 
-#: build/routes/settings/content.js:86888
-#: build/scripts/widget/index.js:1319
-#: build/scripts/widget/index.js:1737
+#: build/routes/settings/content.js:14
+#: build/scripts/widget/index.js:11
 #: build/scripts/widget/index.min.js:1737
 msgid "Is not"
 msgstr ""
 
-#: build/routes/settings/content.js:86962
-#: build/scripts/widget/index.js:1811
+#: build/routes/settings/content.js:15
 #: build/scripts/widget/index.min.js:1811
 msgid "Search type: Web"
 msgstr ""
 
-#: build/routes/settings/content.js:86966
-#: build/scripts/widget/index.js:1815
+#: build/routes/settings/content.js:16
 #: build/scripts/widget/index.min.js:1815
 msgid "Search type: Image"
 msgstr ""
 
-#: build/routes/settings/content.js:86970
-#: build/scripts/widget/index.js:1819
+#: build/routes/settings/content.js:17
 #: build/scripts/widget/index.min.js:1819
 msgid "Search type: Video"
 msgstr ""
 
-#: build/routes/settings/content.js:86974
-#: build/scripts/widget/index.js:1823
+#: build/routes/settings/content.js:18
 #: build/scripts/widget/index.min.js:1823
 msgid "Search type: News"
 msgstr ""
 
-#: build/routes/settings/content.js:86978
-#: build/scripts/widget/index.js:1827
+#: build/routes/settings/content.js:19
 #: build/scripts/widget/index.min.js:1827
 msgid "Search type: Discover"
 msgstr ""
 
-#: build/routes/settings/content.js:87060
-#: build/scripts/widget/index.js:1909
+#: build/routes/settings/content.js:20
 #: build/scripts/widget/index.min.js:1909
 msgid "Device"
 msgstr ""
 
-#: build/routes/settings/content.js:87066
-#: build/scripts/widget/index.js:1915
+#: build/routes/settings/content.js:21
 #: build/scripts/widget/index.min.js:1915
 msgid "Value"
 msgstr ""
 
-#: build/routes/settings/content.js:87069
-#: build/scripts/widget/index.js:1918
+#: build/routes/settings/content.js:22
 #: build/scripts/widget/index.min.js:1918
 msgid "E.g. wordpress, /blog/…"
 msgstr ""
 
-#: build/routes/settings/content.js:87102
-#: build/scripts/widget/index.js:1951
+#: build/routes/settings/content.js:23
 #: build/scripts/widget/index.min.js:1951
 msgid "Remove filter"
 msgstr ""
 
-#: build/routes/settings/content.js:87125
-#: build/scripts/widget/index.js:1974
+#: build/routes/settings/content.js:24
 #: build/scripts/widget/index.min.js:1974
 msgid "Last 7 days"
 msgstr ""
 
-#: build/routes/settings/content.js:87126
-#: build/scripts/widget/index.js:1348
-#: build/scripts/widget/index.js:1975
-#: build/scripts/widget/index.js:2042
+#: build/routes/settings/content.js:25
+#: build/scripts/widget/index.js:12
 #: build/scripts/widget/index.min.js:1975
 #: build/scripts/widget/index.min.js:2042
 msgid "Last 28 days"
 msgstr ""
 
-#: build/routes/settings/content.js:87127
-#: build/scripts/widget/index.js:1976
+#: build/routes/settings/content.js:26
 #: build/scripts/widget/index.min.js:1976
 msgid "Last 3 months"
 msgstr ""
 
-#: build/routes/settings/content.js:87128
-#: build/scripts/widget/index.js:1977
+#: build/routes/settings/content.js:27
 #: build/scripts/widget/index.min.js:1977
 msgid "Last 6 months"
 msgstr ""
 
-#: build/routes/settings/content.js:87185
+#: build/routes/settings/content.js:28
 msgid "Account not configured"
 msgstr ""
 
-#: build/routes/settings/content.js:87186
+#: build/routes/settings/content.js:29
 msgid "Collega il tuo account Google e seleziona una proprietà nelle impostazioni per visualizzare i dati."
 msgstr ""
 
-#: build/routes/settings/content.js:87189
+#: build/routes/settings/content.js:30
 msgid "Go to settings"
 msgstr ""
 
-#: build/routes/settings/content.js:87348
+#: build/routes/settings/content.js:31
 msgid "Permissions missing. Please login again and grant all requested Google Search Console permissions."
 msgstr ""
 
-#. translators: %s: Google account email
-#: build/routes/settings/content.js:87362
+#: build/routes/settings/content.js:32
 #, js-format
 msgid "Connected as %s"
 msgstr ""
 
-#: build/routes/settings/content.js:87364
+#: build/routes/settings/content.js:33
 msgid "Login with Google"
 msgstr ""
 
-#: build/routes/settings/content.js:87370
+#: build/routes/settings/content.js:34
 msgid "Revoke token"
 msgstr ""
 
-#: build/routes/settings/content.js:87381
+#: build/routes/settings/content.js:35
 msgid "You must insert a Client Id and a Client secret to correctly request your authentication token."
 msgstr ""
 
-#: build/routes/settings/content.js:87408
-msgid "Error retrieving sites from Search Console."
-msgstr ""
-
-#: build/routes/settings/content.js:87416
-msgid "Connect your Google account to select a property."
-msgstr ""
-
-#: build/routes/settings/content.js:87429
-msgid "Select a property"
-msgstr ""
-
-#: build/routes/settings/content.js:87450
-msgid "Select a Search Console property first."
-msgstr ""
-
-#: build/routes/settings/content.js:87456
-msgid "Domain properties can only be verified via DNS."
-msgstr ""
-
-#: build/routes/settings/content.js:87472
-msgid "Unable to retrieve the verification token."
-msgstr ""
-
-#: build/routes/settings/content.js:87486
-msgid "Paste the code or the complete meta tag provided by Search Console, or retrieve it automatically."
-msgstr ""
-
-#: build/routes/settings/content.js:87498
-msgid "Get from Google"
-msgstr ""
-
-#: build/routes/settings/content.js:87595
+#: build/routes/settings/content.js:36
 msgid "Please go to <a>Developer Console</a> to obtain your credentials."
 msgstr ""
 
-#: build/routes/settings/content.js:87609
+#: build/routes/settings/content.js:37
+msgid "Google Developer Console"
+msgstr ""
+
+#: build/routes/settings/content.js:38
 msgid "Client ID"
 msgstr ""
 
-#: build/routes/settings/content.js:87620
+#: build/routes/settings/content.js:39
 msgid "Client Secret"
 msgstr ""
 
-#: build/routes/settings/content.js:87630
+#: build/routes/settings/content.js:40
 msgid "Stato connessione"
 msgstr ""
 
-#: build/routes/settings/content.js:87634
+#: build/routes/settings/content.js:41
 msgid "Tip"
 msgstr ""
 
-#: build/routes/settings/content.js:87634
+#: build/routes/settings/content.js:42
 msgid "The simplest way to get your own credentials is to go to <a>Google Site Kit</a> site and follow step. Don't forget to add your site url as authorized Javascript origin."
 msgstr ""
 
-#: build/routes/settings/content.js:87644
+#: build/routes/settings/content.js:43
+msgid "Google Site Kit"
+msgstr ""
+
+#: build/routes/settings/content.js:44
 msgid "Search Console Property"
 msgstr ""
 
-#: build/routes/settings/content.js:87649
+#: build/routes/settings/content.js:45
+msgid "Error retrieving sites from Search Console."
+msgstr ""
+
+#: build/routes/settings/content.js:46
+msgid "Select a property"
+msgstr ""
+
+#: build/routes/settings/content.js:47
+msgid "Connect your Google account to select a property."
+msgstr ""
+
+#: build/routes/settings/content.js:48
 msgid "Roles that can view the data"
 msgstr ""
 
-#: build/routes/settings/content.js:87654
+#: build/routes/settings/content.js:49
 msgid "Add Google Site Verification meta"
 msgstr ""
 
-#: build/routes/settings/content.js:87661
+#: build/routes/settings/content.js:50
+msgid "Check this if you want output meta verification on frontend."
+msgstr ""
+
+#: build/routes/settings/content.js:51
 msgid "Google Site Verification"
 msgstr ""
 
-#: build/routes/settings/content.js:87667
+#: build/routes/settings/content.js:52
+msgid "Paste the code or the complete meta tag provided by Search Console, or retrieve it automatically."
+msgstr ""
+
+#: build/routes/settings/content.js:53
+msgid "Select a Search Console property first."
+msgstr ""
+
+#: build/routes/settings/content.js:54
+msgid "Domain properties can only be verified via DNS."
+msgstr ""
+
+#: build/routes/settings/content.js:55
+msgid "Unable to retrieve the verification token."
+msgstr ""
+
+#: build/routes/settings/content.js:56
+msgid "Get from Google"
+msgstr ""
+
+#: build/routes/settings/content.js:57
 msgid "Choose on which post type you want see Search Console data."
 msgstr ""
 
-#: build/routes/settings/content.js:87685
+#: build/routes/settings/content.js:58
 msgid "Options"
 msgstr ""
 
-#: build/routes/settings/content.js:87701
+#: build/routes/settings/content.js:59
 msgid "Google Credentials"
 msgstr ""
 
-#: build/routes/settings/content.js:87728
+#: build/routes/settings/content.js:60
 msgid "Save settings"
 msgstr ""
 
-#: build/scripts/posts-columns/index.js:123
-#: build/scripts/posts-columns/index.js:97
+#: build/scripts/posts-columns/index.js:2
 #: build/scripts/posts-columns/index.min.js:97
 msgid "Clicks:"
 msgstr ""
 
-#: build/scripts/posts-columns/index.js:124
-#: build/scripts/posts-columns/index.js:98
+#: build/scripts/posts-columns/index.js:3
 #: build/scripts/posts-columns/index.min.js:98
 msgid "Impr:"
 msgstr ""
 
-#: build/scripts/posts-columns/index.js:125
-#: build/scripts/posts-columns/index.js:99
+#: build/scripts/posts-columns/index.js:4
 #: build/scripts/posts-columns/index.min.js:99
 msgid "CTR:"
 msgstr ""
 
-#: build/scripts/posts-columns/index.js:126
-#: build/scripts/posts-columns/index.js:100
+#: build/scripts/posts-columns/index.js:5
 #: build/scripts/posts-columns/index.min.js:100
 msgid "Pos:"
 msgstr ""
 
-#: build/scripts/widget/index.js:1350
-#: build/scripts/widget/index.js:2044
+#: build/scripts/widget/index.js:13
 #: build/scripts/widget/index.min.js:2044
 msgid "View complete report →"
 msgstr ""
