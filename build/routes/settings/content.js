@@ -1,4 +1,18 @@
 // Generato da bin/extract-strings.mjs per GlotPress: non viene caricato.
+__( "Settings saved.", "search-console" );
+__( "Settings reset successfully.", "search-console" );
+__( "Reset settings", "search-console" );
+__( "Are you sure you want to reset the settings?", "search-console" );
+__( "Loading…", "search-console" );
+__( "Need help?", "search-console" );
+__( "Detailed documentation is available on the plugin website.", "search-console" );
+__( "Documentation", "search-console" );
+__( "We would love to help you out if you need any help.", "search-console" );
+__( "Ask a question", "search-console" );
+__( "Do you like the plugin?", "search-console" );
+__( "If you like the %s plugin you can share a review to help us and spread some love!", "search-console" );
+__( "If you like this plugin you can share a review to help us and spread some love!", "search-console" );
+__( "Rate 5 stars!", "search-console" );
 __( "Error while retrieving Search Analytics data.", "search-console" );
 __( "No data available for the selected period.", "search-console" );
 __( "Clicks", "search-console" );
