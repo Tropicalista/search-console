@@ -5,8 +5,7 @@ import { Stack, Link, Spinner, Notice } from '@wordpress/ui';
 import type { Field, DataFormControlProps } from '@wordpress/dataviews';
 import { useSelect } from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
-import { GoogleOAuth } from '@search-console/oauth';
-import apiFetch from '@wordpress/api-fetch';
+import { GoogleLogin } from '@formello-forms/google-login';
 import { SearchConsoleSiteField } from './site-select';
 import { SiteVerificationField } from './verification-field';
 import { RolesField } from './role-field';
@@ -17,54 +16,15 @@ const GOOGLE_SCOPES = [
 	'email',
 ];
 
-function GoogleOAuthField( { data, onChange }: DataFormControlProps< any > ) {
-	const handleGetToken = async ( code: string ) => {
-		try {
-			// 1. Invia il code al tuo endpoint REST di WordPress
-			const newToken = await apiFetch< Record< string, any > >( {
-				path: '/search-console/v1/token', // <-- Sostituisci con la tua rotta REST reale
-				method: 'POST',
-				data: {
-					code,
-					credentials: data?.credentials,
-				},
-			} );
-
-			// 2. Aggiorna lo stato del form con il token ricevuto
-			onChange( {
-				token: newToken,
-			} );
-		} catch ( error ) {
-			console.error( 'Error while exchanging the token:', error );
-		}
-	};
-
-	const handleRevokeToken = async () => {
-		try {
-			await apiFetch( {
-				path: '/search-console/v1/revoke', // <-- Sostituisci con la tua rotta REST di revoca (se presente)
-				method: 'POST',
-			} );
-		} catch ( error ) {
-			console.error( 'Error while revoking the token:', error );
-		} finally {
-			// Ripristina token a false come nella struttura iniziale della tua option
-			onChange( {
-				token: false,
-			} );
-		}
-	};
-
+function GoogleLoginField( { data, onChange }: DataFormControlProps< any > ) {
 	return (
-		<>
-			<GoogleOAuth
-				credentials={ data?.credentials }
-				token={ data?.token || null }
-				getToken={ handleGetToken }
-				revokeToken={ handleRevokeToken }
-				scopes={ GOOGLE_SCOPES }
-			/>
-		</>
+		<GoogleLogin
+			restNamespace="search-console/v1"
+			scopes={ GOOGLE_SCOPES }
+			credentials={ data?.credentials }
+			token={ data?.token || null }
+			onChange={ ( token ) => onChange( { token } ) }
+		/>
 	);
 }
 
@@ -147,7 +107,7 @@ const fields: Field< any >[] = [
 	{
 		id: 'login',
 		label: '',
-		Edit: GoogleOAuthField,
+		Edit: GoogleLoginField,
 	},
 	{
 		id: 'client_id',

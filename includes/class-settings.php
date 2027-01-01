@@ -8,6 +8,8 @@
 
 namespace Search_Console;
 
+use Search_Console\FormelloForms\Core\Encrypted_Option;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -18,14 +20,12 @@ class Settings {
 	private const OPTION = 'search_console';
 
 	/**
-	 * Register hooks for settings, encryption, and site verification.
+	 * Register hooks for settings and site verification.
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'register_settings' ) );
 		add_action( 'rest_api_init', array( $this, 'register_settings' ) );
 		add_action( 'init', array( $this, 'maybe_upgrade_option' ), 20 );
-		add_filter( 'pre_update_option_search_console', array( $this, 'encrypt_option' ), 10, 2 );
-		add_filter( 'option_search_console', array( $this, 'decrypt_option' ) );
 		add_action( 'wp_head', array( $this, 'add_verification_meta' ), 1 );
 		add_filter( 'user_has_cap', array( $this, 'grant_view_cap' ), 10, 4 );
 		add_filter( 'rest_pre_get_setting', array( $this, 'hide_refresh_token' ), 10, 2 );
@@ -103,7 +103,7 @@ class Settings {
 	 * @return array|string A string only when the value is already encrypted.
 	 */
 	public function sanitize_settings( $input ) {
-		if ( is_string( $input ) && false !== ( new Encryption() )->decrypt( $input ) ) {
+		if ( Encrypted_Option::is_encrypted( $input ) ) {
 			return $input;
 		}
 		$existing  = get_option( self::OPTION, array() );
@@ -201,49 +201,6 @@ class Settings {
 		}
 
 		update_option( 'search_console_db_version', 2 );
-	}
-
-	/**
-	 * Encrypt the complete serialized array before saving it to the database.
-	 *
-	 * @param mixed $value Option value to save.
-	 * @param mixed $old_value Old value saved.
-	 * @return mixed
-	 */
-	public function encrypt_option( $value, $old_value ) {
-		if ( ! is_array( $value ) ) {
-			return $value;
-		}
-
-		$encrypted = ( new Encryption() )->encrypt( maybe_serialize( $value ) );
-
-		return false !== $encrypted ? $encrypted : $old_value;
-	}
-
-	/**
-	 * Decrypt the option when it is read from the database.
-	 *
-	 * @param mixed $settings Raw value from the database.
-	 * @return array
-	 */
-	public function decrypt_option( $settings ): array {
-		if ( is_array( $settings ) ) {
-			return $settings;
-		}
-
-		if ( ! is_string( $settings ) || '' === $settings ) {
-			return array();
-		}
-
-		$crypto    = new Encryption();
-		$decrypted = $crypto->decrypt( $settings );
-
-		if ( false === $decrypted ) {
-			return array();
-		}
-
-		$unserialized = maybe_unserialize( $decrypted );
-		return is_array( $unserialized ) ? $unserialized : array();
 	}
 
 	/**
