@@ -5,7 +5,7 @@
 	"author": "Francesco Pepe aka Tropicalista",
 	"license": "GPL-2.0-or-later",
 	"scripts": {
-		"build": "npm run clean && wp-build --no-script-debug && node bin/extract-strings.mjs",
+		"build": "npm run clean && wp-build --no-script-debug && node bin/extract-strings.mjs && node bin/copy-shared-sources.mjs",
 		"clean": "rm -rf build",
 		"format": "wp-scripts format",
 		"lint:css": "wp-scripts lint-style",
@@ -23,7 +23,7 @@
 		]
 	},
 	"dependencies": {
-		"@pdf-embed/admin-ui": "github:Tropicalista/pdf-embed#path:packages/admin-ui",
+		"@formello-forms/admin-ui": "git+ssh://git@github.com/formello-forms/core.git#main&path:/packages/admin-ui",
 		"@react-oauth/google": "^0.6.1",
 		"@search-console/dashboard": "workspace:*",
 		"@search-console/oauth": "workspace:*",

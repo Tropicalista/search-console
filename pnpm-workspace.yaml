@@ -5,5 +5,3 @@ allowBuilds:
   core-js: false
   core-js-pure: false
   esbuild: false
-overrides:
-  "@pdf-embed/admin-ui": "file:../pdf-embed/packages/admin-ui"

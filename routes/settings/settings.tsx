@@ -4,7 +4,7 @@ import {
 	Help,
 	LoadingSpinner,
 	SettingsHeaderActionsFill,
-} from '@pdf-embed/admin-ui';
+} from '@formello-forms/admin-ui';
 import { fields, description } from './constants';
 import type { Form } from '@wordpress/dataviews';
 import { __ } from '@wordpress/i18n';
