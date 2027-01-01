@@ -24,9 +24,8 @@
 	},
 	"dependencies": {
 		"@formello-forms/admin-ui": "git+ssh://git@github.com/formello-forms/core.git#main&path:/packages/admin-ui",
-		"@react-oauth/google": "^0.6.1",
+		"@formello-forms/google-login": "git+ssh://git@github.com/formello-forms/core.git#main&path:/packages/google-login",
 		"@search-console/dashboard": "workspace:*",
-		"@search-console/oauth": "workspace:*",
 		"@search-console/widget": "workspace:*",
 		"@wordpress/admin-ui": "^3.4.1",
 		"@wordpress/api-fetch": "^8.4.1",

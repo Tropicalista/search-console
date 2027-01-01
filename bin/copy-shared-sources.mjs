@@ -4,8 +4,10 @@
  */
 import { cpSync } from 'node:fs';
 
-cpSync(
-	'node_modules/@formello-forms/admin-ui/src',
-	'build/sources/admin-ui',
-	{ recursive: true, dereference: true }
-);
+for ( const name of [ 'admin-ui', 'google-login' ] ) {
+	cpSync(
+		`node_modules/@formello-forms/${ name }/src`,
+		`build/sources/${ name }`,
+		{ recursive: true, dereference: true }
+	);
+}

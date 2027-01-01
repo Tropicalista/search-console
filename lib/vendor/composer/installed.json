@@ -1,0 +1,96 @@
+{
+    "packages": [
+        {
+            "name": "appsero\/client",
+            "version": "dev-develop",
+            "version_normalized": "dev-develop",
+            "source": {
+                "type": "git",
+                "url": "https:\/\/github.com\/Appsero\/client.git",
+                "reference": "aef4cf138ab4f348cee4e2f20f7d3cd815db0877"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https:\/\/api.github.com\/repos\/Appsero\/client\/zipball\/aef4cf138ab4f348cee4e2f20f7d3cd815db0877",
+                "reference": "aef4cf138ab4f348cee4e2f20f7d3cd815db0877",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=5.6"
+            },
+            "require-dev": {
+                "dealerdirect\/phpcodesniffer-composer-installer": "^0.7.2",
+                "phpcompatibility\/phpcompatibility-wp": "dev-master",
+                "phpunit\/phpunit": "^8.5.31",
+                "squizlabs\/php_codesniffer": "^3.7",
+                "tareq1988\/wp-php-cs-fixer": "dev-master",
+                "wp-coding-standards\/wpcs": "dev-develop"
+            },
+            "time": "2024-11-25T05:58:43+00:00",
+            "default-branch": true,
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "Search_Console\\Appsero\\": "src\/"
+                }
+            },
+            "notification-url": "https:\/\/packagist.org\/downloads\/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Tareq Hasan",
+                    "email": "tareq@appsero.com"
+                }
+            ],
+            "description": "Appsero Client",
+            "keywords": [
+                "analytics",
+                "plugin",
+                "theme",
+                "wordpress"
+            ],
+            "support": {
+                "issues": "https:\/\/github.com\/Appsero\/client\/issues",
+                "source": "https:\/\/github.com\/Appsero\/client\/tree\/develop"
+            },
+            "install-path": "..\/appsero\/client"
+        },
+        {
+            "name": "formello-forms\/core",
+            "version": "dev-main",
+            "version_normalized": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:formello-forms\/core.git",
+                "reference": "142b00e1821f9849645ca7bf382d5803ed4d3c2a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https:\/\/api.github.com\/repos\/formello-forms\/core\/zipball\/142b00e1821f9849645ca7bf382d5803ed4d3c2a",
+                "reference": "142b00e1821f9849645ca7bf382d5803ed4d3c2a",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "time": "2027-01-01T22:37:43+00:00",
+            "type": "library",
+            "installation-source": "source",
+            "autoload": {
+                "psr-4": {
+                    "Search_Console\\FormelloForms\\Core\\": "src\/"
+                }
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Code shared by Formello and Popper",
+            "install-path": "..\/formello-forms\/core"
+        }
+    ],
+    "dev": true,
+    "dev-package-names": []
+}

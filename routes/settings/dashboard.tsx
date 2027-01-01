@@ -14,7 +14,7 @@ export function SearchConsoleDashboard() {
 
 	const notConfigured = [
 		'gsc_no_site',
-		'gsc_no_token',
+		'google_no_token',
 		'google_token_revoked',
 		'missing_refresh_token',
 	].includes( errorCode );

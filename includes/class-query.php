@@ -8,12 +8,30 @@
 
 namespace Search_Console;
 
+use Search_Console\FormelloForms\Core\Google\Client;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Espone POST /search-console/v1/query.
  */
 class Query {
+
+	/**
+	 * The Google account.
+	 *
+	 * @var Client
+	 */
+	private Client $google;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Client $google The Google account.
+	 */
+	public function __construct( Client $google ) {
+		$this->google = $google;
+	}
 
 	/**
 	 * Registra gli hook.
@@ -127,39 +145,12 @@ class Query {
 			return rest_ensure_response( $cached );
 		}
 
-		$token = ( new Api() )->get_access_token();
-		if ( is_wp_error( $token ) ) {
-			return $token;
-		}
-		if ( ! $token ) {
-			return new \WP_Error( 'gsc_no_token', __( 'Google account not connected.', 'search-console' ), array( 'status' => 400 ) );
-		}
-
-		$response = wp_remote_post(
+		$data = $this->google->request(
 			'https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode( $site ) . '/searchAnalytics/query',
-			array(
-				'timeout' => 20,
-				'headers' => array(
-					'Authorization' => 'Bearer ' . $token,
-					'Content-Type'  => 'application/json',
-				),
-				'body'    => wp_json_encode( $body ),
-			)
+			$body
 		);
-
-		if ( is_wp_error( $response ) ) {
-			return $response;
-		}
-
-		$status = wp_remote_retrieve_response_code( $response );
-		$data   = json_decode( wp_remote_retrieve_body( $response ), true );
-
-		if ( 200 !== $status ) {
-			return new \WP_Error(
-				'gsc_api_error',
-				$data['error']['message'] ?? __( 'Google API error.', 'search-console' ),
-				array( 'status' => 429 === $status ? 429 : 502 )
-			);
+		if ( is_wp_error( $data ) ) {
+			return $data;
 		}
 
 		$result = array( 'rows' => $data['rows'] ?? array() );

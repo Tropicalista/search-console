@@ -1,69 +1,20 @@
-import { useRef, useEffect, useCallback, useMemo } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
-import { store as coreDataStore, useEntityRecord } from '@wordpress/core-data';
-import { store as noticesStore } from '@wordpress/notices';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useRef, useCallback } from '@wordpress/element';
 import { useFormValidity, type Form, type Field } from '@wordpress/dataviews';
+import { useSettings, type UseSettingsOptions } from './use-settings';
 
-const EMPTY_SETTINGS: Record< string, any > = {};
-
-export interface UseSettingsFormOptions {
-	optionName: string;
+export interface UseSettingsFormOptions extends UseSettingsOptions {
 	form: Form;
 	fields: Field<any>[];
-	savedNotice?: string;
-	onSaveSuccess?: (savedData: Record<string, any>) => void;
-	onSaveError?: (error: unknown) => void;
 }
 
 export function useSettingsForm({
-	optionName,
 	form,
 	fields,
-	savedNotice,
-	onSaveSuccess,
-	onSaveError,
+	...options
 }: UseSettingsFormOptions) {
 	const formRef = useRef<HTMLFormElement | null>(null);
-
-	const {
-		record,
-		editedRecord,
-		hasEdits,
-		hasResolved,
-		edit,
-		save,
-	} = useEntityRecord<Record<string, any>>(
-		'root',
-		'site',
-		undefined as unknown as string
-	);
-
-	const isSaving = useSelect(
-		(select) =>
-			select(coreDataStore).isSavingEntityRecord('root', 'site', undefined),
-		[]
-	);
-
-	const settings = useMemo(
-		() => editedRecord?.[optionName] ?? EMPTY_SETTINGS,
-		[editedRecord, optionName]
-	);
-	const { createNotice } = useDispatch(noticesStore);
-
-	const handleChange = useCallback(
-		(edits: Partial<typeof settings>) => {
-			edit({
-				[optionName]: {
-					...(typeof settings === 'object' && settings !== null
-						? settings
-						: {}),
-					...edits,
-				},
-			});
-		},
-		[edit, optionName, settings]
-	);
+	const state = useSettings(options);
+	const { data: settings, save } = state;
 
 	const { validity, isValid } = useFormValidity(
 		settings || {},
@@ -75,26 +26,8 @@ export function useSettingsForm({
 		if (formRef.current && !formRef.current.checkValidity()) {
 			return false;
 		}
-		try {
-			const saved = await save();
-			createNotice(
-				'info',
-				savedNotice ?? '🎯 ' + __('Settings saved.', 'formello-forms-core'),
-				{ type: 'snackbar' }
-			);
-			onSaveSuccess?.(saved?.[optionName] ?? settings);
-			return true;
-		} catch (error) {
-			const message =
-				error instanceof Error ? error.message : String(error);
-			createNotice('error', '⚠️ ' + message, {
-				type: 'snackbar',
-				explicitDismiss: true,
-			});
-			onSaveError?.(error);
-			return false;
-		}
-	}, [save, createNotice, savedNotice, onSaveSuccess, onSaveError, optionName, settings]);
+		return save();
+	}, [save]);
 
 	// Triggera i messaggi di validazione nativi al caricamento
 	/*useEffect(() => {
@@ -109,17 +42,12 @@ export function useSettingsForm({
 
 	return {
 		// Dati & Stato
-		data: settings,
-		record: record?.[optionName] ?? {},
-		hasEdits,
-		hasResolved,
-		isSaving,
+		...state,
 		isValid,
 		validity,
 
 		// Azioni & Ref
 		formRef,
-		onChange: handleChange,
 		save: saveSettings,
 
 		// Props pronte da passare direttamente a <DataForm />
@@ -128,7 +56,7 @@ export function useSettingsForm({
 			fields,
 			form,
 			validity,
-			onChange: handleChange,
+			onChange: state.onChange,
 		},
 	};
 }

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1343e6f70e669db0a71ed2894a12ed28",
+    "content-hash": "314b6731b3898c4d8c48a7dbe6911b77",
     "packages": [
         {
             "name": "appsero/client",
@@ -60,17 +60,49 @@
                 "source": "https://github.com/Appsero/client/tree/develop"
             },
             "time": "2024-11-25T05:58:43+00:00"
+        },
+        {
+            "name": "formello-forms/core",
+            "version": "dev-main",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:formello-forms/core.git",
+                "reference": "142b00e1821f9849645ca7bf382d5803ed4d3c2a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/formello-forms/core/zipball/142b00e1821f9849645ca7bf382d5803ed4d3c2a",
+                "reference": "142b00e1821f9849645ca7bf382d5803ed4d3c2a",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "FormelloForms\\Core\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "description": "Code shared by Formello and Popper",
+            "time": "2027-01-01T22:37:43+00:00"
         }
     ],
     "packages-dev": [],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": [],
+    "stability-flags": {
+        "appsero/client": 20,
+        "formello-forms/core": 20
+    },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=5.6"
+        "php": ">=7.4"
     },
-    "platform-dev": [],
+    "platform-dev": {},
     "plugin-api-version": "2.3.0"
 }

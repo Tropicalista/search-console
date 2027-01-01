@@ -10,11 +10,29 @@
         }
     ],
     "minimum-stability": "dev",
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "git@github.com:formello-forms/core.git",
+            "no-api": true
+        }
+    ],
     "require": {
-        "php": ">=5.6",
-        "appsero/client": "dev-develop"
+        "php": ">=7.4",
+        "appsero/client": "dev-develop",
+        "formello-forms/core": "dev-main"
+    },
+    "config": {
+        "preferred-install": {
+            "formello-forms/core": "source"
+        }
     },
     "scripts": {
+        "lib": [
+            "@composer install",
+            "php-scoper add-prefix --output-dir=lib --force",
+            "@composer dump-autoload --working-dir=lib"
+        ],
         "php": [
             "phpcs -p .",
             "parallel-lint --exclude .git --exclude vendor --exclude node_modules .",

@@ -19,6 +19,7 @@ const SOURCE_DIRS = [
 	'routes',
 	'packages',
 	'node_modules/@formello-forms/admin-ui/src',
+	'node_modules/@formello-forms/google-login/src',
 ];
 
 // Senza questo controllo, con SCRIPT_DEBUG verrebbero caricati i file di sole stringhe.

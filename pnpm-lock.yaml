@@ -10,16 +10,13 @@ importers:
     dependencies:
       '@formello-forms/admin-ui':
         specifier: git+ssh://git@github.com/formello-forms/core.git#main&path:/packages/admin-ui
-        version: git+ssh://git@github.com/formello-forms/core.git#f5894c9921edb1640f48844547820a3e11881d97&path:/packages/admin-ui(@wordpress/admin-ui@3.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/components@45.2.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/core-data@9.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/data@11.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/dataviews@22.3.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/element@10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/i18n@7.4.1)(@wordpress/notices@6.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/route@0.28.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))
-      '@react-oauth/google':
-        specifier: ^0.6.1
-        version: 0.6.1(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+        version: git+ssh://git@github.com/formello-forms/core.git#142b00e1821f9849645ca7bf382d5803ed4d3c2a&path:/packages/admin-ui(@wordpress/admin-ui@3.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/components@45.2.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/core-data@9.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/data@11.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/dataviews@22.3.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/element@10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/i18n@7.4.1)(@wordpress/notices@6.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/route@0.28.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))
+      '@formello-forms/google-login':
+        specifier: git+ssh://git@github.com/formello-forms/core.git#main&path:/packages/google-login
+        version: git+ssh://git@github.com/formello-forms/core.git#142b00e1821f9849645ca7bf382d5803ed4d3c2a&path:/packages/google-login(@wordpress/api-fetch@8.4.1)(@wordpress/components@45.2.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/element@10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/i18n@7.4.1)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       '@search-console/dashboard':
         specifier: workspace:*
         version: link:packages/dashboard
-      '@search-console/oauth':
-        specifier: workspace:*
-        version: link:packages/oauth
       '@search-console/widget':
         specifier: workspace:*
         version: link:packages/widget
@@ -91,8 +88,6 @@ importers:
   packages/dashboard: {}
 
   packages/gapi: {}
-
-  packages/oauth: {}
 
   packages/posts-columns:
     dependencies:
@@ -924,8 +919,8 @@ packages:
   '@formatjs/icu-skeleton-parser@2.1.13':
     resolution: {integrity: sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ==}
 
-  '@formello-forms/admin-ui@git+ssh://git@github.com/formello-forms/core.git#f5894c9921edb1640f48844547820a3e11881d97&path:/packages/admin-ui':
-    resolution: {commit: f5894c9921edb1640f48844547820a3e11881d97, path: /packages/admin-ui, repo: ssh://git@github.com/formello-forms/core.git, type: git}
+  '@formello-forms/admin-ui@git+ssh://git@github.com/formello-forms/core.git#142b00e1821f9849645ca7bf382d5803ed4d3c2a&path:/packages/admin-ui':
+    resolution: {commit: 142b00e1821f9849645ca7bf382d5803ed4d3c2a, path: /packages/admin-ui, repo: ssh://git@github.com/formello-forms/core.git, type: git}
     version: 1.0.0
     peerDependencies:
       '@wordpress/admin-ui': '*'
@@ -938,6 +933,15 @@ packages:
       '@wordpress/notices': '*'
       '@wordpress/route': '*'
       '@wordpress/ui': '*'
+
+  '@formello-forms/google-login@git+ssh://git@github.com/formello-forms/core.git#142b00e1821f9849645ca7bf382d5803ed4d3c2a&path:/packages/google-login':
+    resolution: {commit: 142b00e1821f9849645ca7bf382d5803ed4d3c2a, path: /packages/google-login, repo: ssh://git@github.com/formello-forms/core.git, type: git}
+    version: 1.0.0
+    peerDependencies:
+      '@wordpress/api-fetch': '*'
+      '@wordpress/components': '*'
+      '@wordpress/element': '*'
+      '@wordpress/i18n': '*'
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -7570,7 +7574,7 @@ snapshots:
 
   '@formatjs/icu-skeleton-parser@2.1.13': {}
 
-  ? '@formello-forms/admin-ui@git+ssh://git@github.com/formello-forms/core.git#f5894c9921edb1640f48844547820a3e11881d97&path:/packages/admin-ui(@wordpress/admin-ui@3.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/components@45.2.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/core-data@9.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/data@11.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/dataviews@22.3.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/element@10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/i18n@7.4.1)(@wordpress/notices@6.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/route@0.28.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))'
+  ? '@formello-forms/admin-ui@git+ssh://git@github.com/formello-forms/core.git#142b00e1821f9849645ca7bf382d5803ed4d3c2a&path:/packages/admin-ui(@wordpress/admin-ui@3.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/components@45.2.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/core-data@9.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/data@11.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/dataviews@22.3.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/element@10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/i18n@7.4.1)(@wordpress/notices@6.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/route@0.28.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/ui@0.29.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))'
   : dependencies:
       '@wordpress/admin-ui': 3.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/components': 45.2.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
@@ -7582,6 +7586,17 @@ snapshots:
       '@wordpress/notices': 6.4.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/route': 0.28.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
       '@wordpress/ui': 0.29.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+
+  '@formello-forms/google-login@git+ssh://git@github.com/formello-forms/core.git#142b00e1821f9849645ca7bf382d5803ed4d3c2a&path:/packages/google-login(@wordpress/api-fetch@8.4.1)(@wordpress/components@45.2.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/element@10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1))(@wordpress/i18n@7.4.1)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@react-oauth/google': 0.6.1(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/api-fetch': 8.4.1
+      '@wordpress/components': 45.2.1(@date-fns/tz@1.5.0)(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/element': 10.4.1(@types/react@19.3.4)(react-dom@18.3.1(react@19.3.1))(react@19.3.1)
+      '@wordpress/i18n': 7.4.1
+    transitivePeerDependencies:
+      - react
+      - react-dom
 
   '@humanfs/core@0.19.2':
     dependencies:
