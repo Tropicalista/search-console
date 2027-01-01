@@ -43,7 +43,7 @@ __( "Last 6 months", "search-console" );
 __( "Account not configured", "search-console" );
 __( "Collega il tuo account Google e seleziona una proprietà nelle impostazioni per visualizzare i dati.", "search-console" );
 __( "Go to settings", "search-console" );
-__( "Permissions missing. Please login again and grant all requested Google Search Console permissions.", "search-console" );
+__( "Permissions missing. Please login again and grant all the requested permissions.", "search-console" );
 /* translators: %s: Google account email */
 __( "Connected as %s", "search-console" );
 __( "Login with Google", "search-console" );

@@ -32,6 +32,17 @@ export {
 	type UseSettingsFormOptions,
 } from './components/use-settings-form';
 
+// Le stesse parti senza DataForm, per le pagine con contenuti propri
+export {
+	useSettings,
+	type UseSettingsOptions,
+} from './components/use-settings';
+
+export {
+	SettingsLayout,
+	type SettingsLayoutProps,
+} from './components/settings-layout';
+
 // Le voci del menu di WordPress aprono le pagine senza ricaricare
 export { useMenuNavigation } from './components/use-menu-navigation';
 

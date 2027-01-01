@@ -1,0 +1,14 @@
+{
+    "name": "formello-forms\/core",
+    "description": "Code shared by Formello and Popper",
+    "type": "library",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Search_Console\\FormelloForms\\Core\\": "src\/"
+        }
+    }
+}
