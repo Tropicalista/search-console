@@ -3,7 +3,7 @@ Contributors: tropicalista
 Donate link: https://www.francescopepe.com
 Tags: search console, google search console, search console widget, search console metatag
 Requires at least: 7.0
-Requires PHP: 7.0
+Requires PHP: 7.4
 Tested up to: 7.2
 Stable tag: 4.0.4
 License: GPLv2 or later
